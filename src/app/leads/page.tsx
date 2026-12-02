@@ -72,7 +72,7 @@ export default function LeadsPage() {
         <p className={offer.allowance}>300 workflows included · then ₹5 per additional workflow</p>
         <p className={offer.note}>AI calling for abandoned checkout recovery is available on Growth.</p>
         <a href="#book" className={offer.cta}>Book a demo <ArrowRight size={18} aria-hidden /></a>
-        <small>14-day free trial available for stores with 500+ monthly orders.</small>
+        <small>14-day free trial available.</small>
       </div>
     </div></section>
 

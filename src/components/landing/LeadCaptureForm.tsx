@@ -50,10 +50,6 @@ const EMPTY_FORM: LeadFormData = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Shown on the trial form to stores below 500 orders a month.
-const TRIAL_LOW_VOLUME_MESSAGE =
-  "The 14-day free trial is for stores doing 500+ orders a month. We can still help you reduce RTO with our WhatsApp service — our team will call you soon.";
-
 function validateField(
   field: keyof LeadFormData,
   value: string
@@ -231,7 +227,6 @@ export function LeadCaptureForm({ mode = "demo", idPrefix = "lead", initialGoal 
   };
 
   const emailSuggestion = errors.email ? null : suggestEmailCorrection(form.email);
-  const routesToOnboarding = form.monthlyOrders === "0-500";
 
   const markTouched = (fields: (keyof LeadFormData)[]) =>
     setTouched((prev) => fields.reduce((acc, field) => ({ ...acc, [field]: true }), prev));
@@ -383,12 +378,10 @@ export function LeadCaptureForm({ mode = "demo", idPrefix = "lead", initialGoal 
           >
             <p className="lead-form-success-title">Your onboarding request is received.</p>
             <p>
-              {isTrial
-                ? TRIAL_LOW_VOLUME_MESSAGE
-                : getDisqualificationMessage({
-                    monthlyOrders: form.monthlyOrders,
-                    storePlatform: form.storePlatform,
-                  })}
+              {getDisqualificationMessage({
+                monthlyOrders: form.monthlyOrders,
+                storePlatform: form.storePlatform,
+              })}
             </p>
           </motion.div>
         ) : isUnsupportedPlatform ? (
@@ -446,7 +439,7 @@ export function LeadCaptureForm({ mode = "demo", idPrefix = "lead", initialGoal 
                   {platformCheck === "checking" ? <p role="status">Checking your store…</p> : verifiedUrl ? <p role="status">Detected a {form.storePlatform === "shopify" ? "Shopify" : "WooCommerce"} store</p> : (allowManualPlatform ? !!errors.storePlatform && !form.storePlatform : platformCheck === "unknown" || !!errors.storePlatform) ? <div key={allowManualPlatform ? platformErrorAttempt : undefined} className={`lead-platform-notice${allowManualPlatform ? " lead-platform-notice-shake" : ""}`} role="status"><span className="lead-platform-notice-icon" aria-hidden="true">!</span><div>{allowManualPlatform ? <span>Please select your platform above to continue.</span> : <><strong>We could not verify this as a Shopify or WooCommerce store.</strong><p>If you are a marketer/agency please enter any of your client’s store.</p></>}</div></div> : null}
                 </div>
                 {checkoutCallback && submitError && <p role="alert" className="lead-field-msg">{submitError}</p>}
-                <button type="submit" className="btn btn-green lead-form-submit" disabled={isSubmitting}>{isSubmitting ? "Saving…" : checkoutCallback ? (routesToOnboarding ? "Request an onboarding call" : "Request a call →") : "Continue →"}</button>
+                <button type="submit" className="btn btn-green lead-form-submit" disabled={isSubmitting}>{isSubmitting ? "Saving…" : checkoutCallback ? "Request a call →" : "Continue →"}</button>
                 {checkoutCallback && <span className="lead-form-step" aria-live="polite">Step 2 of 2</span>}
                 <button type="button" className="lead-form-back" onClick={() => setStep(checkoutCallback ? 3 : 1)}>← Back</button>
               </form>
@@ -463,8 +456,8 @@ export function LeadCaptureForm({ mode = "demo", idPrefix = "lead", initialGoal 
                   <p className="lead-form-privacy">Next: a few details about your store.</p>
                   <p className="lead-form-privacy">Our team will use your details to contact you about your request.</p>
                 </> : <>
-                <button type="submit" className="btn btn-green lead-form-submit" disabled={isSubmitting || !!calendarPrefill || form.storePlatform === 'other'}>{isSubmitting ? "Saving…" : routesToOnboarding ? 'Request an onboarding call' : isTrial ? 'Start free trial: choose setup time →' : 'Continue →'}</button>
-                {!routesToOnboarding && !isTrial && <p className="lead-form-privacy">Next: choose a demo time.</p>}
+                <button type="submit" className="btn btn-green lead-form-submit" disabled={isSubmitting || !!calendarPrefill || form.storePlatform === 'other'}>{isSubmitting ? "Saving…" : isTrial ? 'Start free trial: choose setup time →' : 'Continue →'}</button>
+                {!isTrial && <p className="lead-form-privacy">Next: choose a demo time.</p>}
                 <button type="button" className="lead-form-back" onClick={() => setStep(2)}>← Back</button>
                 <p className="lead-form-privacy"><span aria-hidden>✓</span> Your information is safe with us and will only be used to {isTrial ? "set up your trial." : "schedule your demo."}</p>
                 </>}
