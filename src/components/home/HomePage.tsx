@@ -4,7 +4,9 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   CalendarCheck,
   ChatCircleDots,
   CheckCircle,
@@ -287,34 +289,45 @@ function ProductSection() {
   );
 }
 
-/* ───────── How it works ───────── */
+/* ───────── Onboarding: the 14-day trial, day by day ───────── */
 
-const STEPS = [
-  { img: '/images/home/step-order.webp', title: 'A COD order lands', text: 'Shopify or WooCommerce sends the order to RecoverAgent the moment it is placed.' },
-  { img: '/images/home/step-call.webp', title: 'The AI calls the buyer', text: 'At the time you set, in the buyer’s language. Retries and a WhatsApp nudge if they miss it.' },
-  { img: '/images/home/step-understand.webp', title: 'It understands the answer', text: 'Confirmed, cancelled, wrong address or unreachable. Questions are handled on the call.' },
-  { img: '/images/home/step-update.webp', title: 'Your store updates itself', text: 'The order is tagged in Shopify and the buyer gets a WhatsApp confirmation.' },
+const ONBOARDING = [
+  { day: 'Day 1', img: '/images/home/step-order.webp', title: 'Onboarding', text: 'We connect your Shopify or WooCommerce store and set languages, calling hours and your rules with you.' },
+  { day: 'Day 3', img: '/images/home/step-call.webp', title: 'Go live', text: 'The AI starts calling your real COD orders. Every outcome shows up in your dashboard.' },
+  { day: 'Day 7', img: '/images/home/step-understand.webp', title: 'Tuned and in full swing', text: 'We tune the script and call timing from your first week of calls. Every order is covered.' },
+  { day: 'Day 14', img: '/images/home/step-update.webp', title: 'See your actual results', text: 'Your RTO and order conversion, measured on your own store. Then you decide.' },
 ];
 
-function HowItWorks() {
+function Onboarding() {
   return (
     <section className={s.how} id="how" aria-labelledby="how-title">
       <div className={s.wrap}>
         <Reveal className={s.head}>
-          <p className={s.eyebrow}>How it works</p>
-          <h2 id="how-title">Live in 2–3 days. No one on your team picks up a phone.</h2>
+          <p className={s.eyebrow}>Onboarding</p>
+          <h2 id="how-title">From signup to real results in 14 days.</h2>
         </Reveal>
         <ol className={s.steps}>
-          {STEPS.map((step, i) => (
-            <li key={step.title}>
-              <Reveal delay={i * 0.1} className={s.step}>
-                <span className={s.stepNum}>{i + 1}</span>
-                <div className={s.stepArt}><Image src={step.img} alt="" width={180} height={180} /></div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </Reveal>
-            </li>
-          ))}
+          {ONBOARDING.map((step, i) => {
+            const last = i === ONBOARDING.length - 1;
+            return (
+              <li key={step.day}>
+                <Reveal delay={i * 0.1} className={s.step}>
+                  <div className={s.stepCard} data-final={last || undefined}>
+                    <span className={s.stepDay}>{step.day}</span>
+                    <div className={s.stepArt}><Image src={step.img} alt="" width={180} height={180} /></div>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
+                    {last && (
+                      <div className={s.stepResults}>
+                        <span data-tone="ok"><ArrowDown size={13} weight="bold" aria-hidden /> Lower RTO</span>
+                        <span data-tone="blue"><ArrowUp size={13} weight="bold" aria-hidden /> Higher order conversion</span>
+                      </div>
+                    )}
+                  </div>
+                </Reveal>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
@@ -465,7 +478,7 @@ export function HomePage() {
       <HomeHero />
       <IntegrationStrip />
       <ProductSection />
-      <HowItWorks />
+      <Onboarding />
       <CaseStudySection />
       <CompareSection />
       <WhoItsFor />
