@@ -2,6 +2,8 @@ import { buildDemoLeadPayload, isValidDemoFormData, parseLeadEngagement } from "
 import { readMetaBrowserIds, sendMetaServerEvent } from "@/lib/meta-conversions-api";
 import { buildDashboardLeadRequest } from "@/lib/demo-crm";
 import { forwardLeadToCrm } from "@/lib/crm-forward";
+import { metaLeadValue } from "@/lib/demo-booking";
+import { QUALIFIED_LEAD_EVENT_ID_SUFFIX } from "@/lib/meta-events";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -38,11 +40,11 @@ export async function POST(request: Request) {
   }
   const leadReceipt = forwarded.receipt;
 
-  // Only stores that qualify for the calendar count as a Lead, so ads optimised
-  // for Lead don't learn to find stores below 500 orders a month.
-  await sendMetaServerEvent({
-    eventName: payload.qualifiesForCalendar ? "Lead" : "LowVolumeLead",
-    eventId: metaEventId ?? crypto.randomUUID(),
+  // Every lead is a Lead, valued by store size, so Meta has enough volume to
+  // learn from without treating small stores as equal to big ones. 500+ stores
+  // also send QualifiedLead. Must match lib/meta-pixel.ts so Meta deduplicates.
+  const eventId = metaEventId ?? crypto.randomUUID();
+  const metaEvent = {
     eventSourceUrl: request.headers.get("referer") ?? undefined,
     clientIpAddress:
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
@@ -54,11 +56,25 @@ export async function POST(request: Request) {
     ...readMetaBrowserIds(request, body),
     customData: {
       content_name: "demo_booking",
-      monthly_orders: payload.monthlyOrders,
+      value: metaLeadValue(payload.monthlyOrdersValue),
+      currency: "INR",
+      monthly_orders: payload.monthlyOrdersValue,
       store_platform: payload.storePlatform,
       qualifies_for_calendar: payload.qualifiesForCalendar ? 1 : 0,
     },
-  });
+  };
+  await Promise.all([
+    sendMetaServerEvent({ ...metaEvent, eventName: "Lead", eventId }),
+    ...(payload.qualifiesForCalendar
+      ? [
+          sendMetaServerEvent({
+            ...metaEvent,
+            eventName: "QualifiedLead",
+            eventId: eventId + QUALIFIED_LEAD_EVENT_ID_SUFFIX,
+          }),
+        ]
+      : []),
+  ]);
 
   return Response.json({
     ok: true,
