@@ -13,7 +13,7 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import { CASE_STUDY } from "@/lib/case-study";
-import styles from "./LeadsFeatures.module.css";
+import styles from "./FeaturePanels.module.css";
 
 function Wave() {
   return (
@@ -123,13 +123,13 @@ const panels = [
   },
 ] as const;
 
-export function LeadsFeatures() {
+export function FeaturePanels() {
   return (
-    <section className={styles.section} aria-labelledby="leads-features-title">
+    <section className={styles.section} id="features" aria-labelledby="features-title">
       <div className={styles.wrap}>
         <div className={styles.heading}>
-          <p className={styles.eyebrow}>WHAT IT DOES</p>
-          <h2 id="leads-features-title">Follow up across the order journey.</h2>
+          <p className={styles.eyebrow}>What it does</p>
+          <h2 id="features-title">One AI agent. Three ways it saves you money.</h2>
           <p>Here is what your team and your buyers see at each step.</p>
         </div>
         <div className={styles.stack}>

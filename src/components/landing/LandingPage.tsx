@@ -17,7 +17,7 @@ import { ExitIntent } from "./ExitIntent";
 import { MobileStickyCTA } from "./MobileStickyCTA";
 import { VersionSwitcher } from "./VersionSwitcher";
 import { ConversionHomepage } from "./ConversionHomepage";
-import { TrialHomepage } from "./TrialHomepage";
+import { HomePage } from "@/components/home/HomePage";
 
 function WarmPage() {
   return (
@@ -68,7 +68,7 @@ function ColdPage() {
 }
 
 function FullPage() {
-  return <TrialHomepage refinedHero />;
+  return <HomePage />;
 }
 
 export function LandingPage({ variant = "full" }: { variant?: LandingVariant | "classic" }) {
