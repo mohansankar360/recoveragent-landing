@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -49,11 +50,12 @@ const SCALE = tier('scale');
 const BREAK_EVEN = Math.ceil(STARTER.base / COST_PER_RTO);
 
 /** Fades a block up once it scrolls into view. Content stays visible without motion. */
-function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
+function Reveal({ children, delay = 0, className, inactive }: { children: React.ReactNode; delay?: number; className?: string; inactive?: boolean }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
       className={className}
+      data-inactive={inactive || undefined}
       initial={reduce ? false : { opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0, margin: '0px 0px -8% 0px' }}
@@ -178,7 +180,14 @@ function DashFoot({ tag }: { tag: string }) {
   );
 }
 
+const PANEL_TABS = [
+  { label: 'COD', icon: PhoneCall },
+  { label: 'Checkout', icon: ShoppingCart },
+  { label: 'NDR', icon: Truck },
+];
+
 function ProductSection() {
+  const [active, setActive] = useState(0);
   return (
     <section className={s.product} id="features" aria-labelledby="product-title">
       <div className={s.wrap}>
@@ -188,8 +197,16 @@ function ProductSection() {
           <p className={s.headSub}>Then add checkout recovery and failed delivery follow-up, on the same AI agent.</p>
         </Reveal>
 
+        {/* On phones the three panels become tabs, so only one is on screen at a time. */}
+        <div className={s.panelTabs} role="tablist" aria-label="Workflows">
+          {PANEL_TABS.map(({ label, icon: Icon }, i) => (
+            <button key={label} type="button" role="tab" aria-selected={active === i} onClick={() => setActive(i)}>
+              <Icon size={16} weight="bold" aria-hidden /> {label}
+            </button>
+          ))}
+        </div>
         <div className={s.panels}>
-          <Reveal className={s.core}>
+          <Reveal className={s.core} inactive={active !== 0}>
             <div className={s.coreCopy}>
               <span className={s.planPill}>Included in every plan</span>
               <h3>COD confirmation calls</h3>
@@ -217,7 +234,7 @@ function ProductSection() {
             </div>
           </Reveal>
 
-          <Reveal className={s.core} >
+          <Reveal className={s.core} inactive={active !== 1}>
             <div className={s.coreCopy} data-tone="green">
               <span className={s.planPill} data-tone="green"><ShoppingCart size={14} weight="bold" aria-hidden /> Add-on · {GROWTH.name} plan {formatInr(GROWTH.base)}/mo</span>
               <h3>Abandoned checkout recovery</h3>
@@ -241,7 +258,7 @@ function ProductSection() {
             </div>
           </Reveal>
 
-          <Reveal className={s.core}>
+          <Reveal className={s.core} inactive={active !== 2}>
             <div className={s.coreCopy} data-tone="indigo">
               <span className={s.planPill} data-tone="indigo"><Truck size={14} weight="bold" aria-hidden /> Add-on · {SCALE.name} plan {formatInr(SCALE.base)}/mo</span>
               <h3>Failed delivery (NDR) follow-up</h3>
@@ -341,6 +358,7 @@ function CompareSection() {
             </tbody>
           </table>
         </Reveal>
+        <p className={s.tableHint} aria-hidden>Swipe to compare →</p>
         <Reveal className={s.compareFoot}>
           <p><PauseCircle size={20} weight="duotone" aria-hidden /> <span><strong>Already use RTO scores?</strong> Keep them. RecoverAgent calls the orders they flag.</span></p>
           <DemoButton source="compare" />

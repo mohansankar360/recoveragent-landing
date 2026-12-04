@@ -63,6 +63,7 @@
 .planPill[data-tone="indigo"] { background: #e8e6ff; color: #4f46e5; }
 .headSub { margin: 16px auto 0; max-width: 560px; color: #55627a; font-size: 17px; line-height: 1.55; }
 .panels { display: grid; gap: 22px; }
+.panelTabs { display: none; }
 .core { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 48px; padding: 44px; border-radius: 32px; background: linear-gradient(150deg, #eef4ff 0%, #dde9ff 100%); border: 1px solid #d3e0fa; }
 .core:nth-child(2) { background: linear-gradient(150deg, #effcf4 0%, #d9f5e5 100%); border-color: #c4ecd5; }
 .core:nth-child(3) { background: linear-gradient(150deg, #f2f0ff 0%, #e3e0ff 100%); border-color: #d6d2fa; }
@@ -143,6 +144,7 @@
 .table td span { display: block; }
 .table td[data-us] span { display: flex; align-items: flex-start; gap: 7px; }
 .table td[data-us] svg { flex: none; margin-top: 2px; color: #16a34a; }
+.tableHint { display: none; margin: 10px 0 0; color: #8291ab; font-size: 12.5px; font-weight: 600; text-align: center; }
 .compareFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 26px; padding: 20px 24px; border-radius: 20px; background: #f6f8fc; }
 .compareFoot p { display: flex; align-items: center; gap: 12px; margin: 0; color: #3c4963; font-size: 16px; }
 .compareFoot p svg { flex: none; color: #2f6bff; }
@@ -244,7 +246,7 @@
   .timeline { padding-left: 40px; padding-right: 14px; }
   .timeline::before { left: 24px; }
   .chat { padding: 14px; }
-    .steps, .bento { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
   .steps { gap: 12px; }
   .step { display: grid; grid-template-columns: 84px 1fr; align-items: center; column-gap: 14px; padding: 16px; text-align: left; }
   .stepNum { top: 10px; left: 10px; width: 24px; height: 24px; font-size: 12px; }
@@ -255,20 +257,52 @@
   .catGrid { gap: 12px; }
   .catBody { padding: 12px 12px 14px; }
   .catBody h3 { font-size: 15px; }
-  .catBody p { font-size: 12.5px; }
+  .catBody p { display: none; }
     .tile { padding: 20px; }
-  /* Comparison collapses to one card per row so nothing scrolls sideways. */
-  .tableWrap { border: 0; box-shadow: none; overflow: visible; }
-  .table { min-width: 0; }
-  .table thead { display: none; }
-  .table, .table tbody, .table tr, .table th, .table td { display: block; }
-  .table tr { margin-bottom: 12px; overflow: hidden; border-radius: 18px; border: 1px solid #e3e9f4; }
-  .table tbody th { width: auto; padding: 12px 16px; background: #f6f8fc; }
-  .table td { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 10px 16px; font-size: 13.5px; }
-  .table td::before { content: attr(data-label); color: #8291ab; font-size: 12px; font-weight: 700; }
-  .table td[data-us]::before { color: #2456e6; }
+  /* Mobile: product panels become tabs, outcomes a 2x2 grid of titles. */
+  .panelTabs { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: -8px 0 14px; padding: 4px; border-radius: 14px; background: #eef2f8; }
+  .panelTabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: #55627a; font: 700 14px var(--font-geist), sans-serif; cursor: pointer; }
+  .panelTabs button[aria-selected="true"] { background: #fff; color: #0b1530; box-shadow: 0 4px 12px rgba(11, 21, 48, .1); }
+  .panelTabs button:focus-visible { outline: 3px solid #5cd2ff; outline-offset: 2px; }
+  .panels > [data-inactive] { display: none; }
+  .core { gap: 20px; }
+  .coreCopy h3 { font-size: 26px; }
+  .coreCopy > p { font-size: 15px; }
+  .outcomes { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .outcomes li { padding: 10px; gap: 9px; }
+  .outcomes li > span { width: 30px; height: 30px; border-radius: 9px; }
+  .outcomes strong { font-size: 13.5px; line-height: 1.25; }
+  .outcomes small { display: none; }
+  .headSub { font-size: 15px; }
+  /* Comparison: one swipeable table, RecoverAgent first after the row label. */
+  .tableWrap { overflow-x: auto; border-radius: 18px; -webkit-overflow-scrolling: touch; }
+  .table { display: block; min-width: 0; width: max-content; font-size: 13px; }
+  .table thead, .table tbody { display: block; }
+  .table tr { display: flex; }
+  .table th, .table td { flex: 0 0 150px; padding: 12px 14px; }
+  .table th:first-child { position: sticky; left: 0; z-index: 1; flex-basis: 104px; background: #fff; box-shadow: 1px 0 0 #edf1f8; }
+  .table thead th:first-child { background: #f6f8fc; }
+  .table [data-us] { order: -1; }
+  .table th:first-child { order: -2; }
+  .table thead th { font-size: 12.5px; }
+  .tableHint { display: block; }
   .compareFoot { padding: 18px; }
+  .compareFoot p { font-size: 14.5px; }
   .compareFoot > button { width: 100%; }
+  /* Trust: two columns, titles and visuals only. */
+  .bento { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tileLang { grid-column: 1 / -1; }
+  .hellos { grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 12px; }
+  .hellos li { min-width: 0; padding: 9px 8px; }
+  .hellos span { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .hellos small { font-size: 11px; }
+  .tile { padding: 16px; gap: 6px; border-radius: 18px; }
+  .tile:not(.tileLang) p { display: none; }
+  .tile h3 { font-size: 15px; line-height: 1.25; }
+  .tileLang h3 { font-size: 21px; }
+  .tileIcon { width: 36px; height: 36px; }
+  .miniTags span, .miniClock small { font-size: 11px; padding: 5px 8px; }
+  .miniClock { gap: 6px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .heroChip, .dashLive svg { animation: none; }
