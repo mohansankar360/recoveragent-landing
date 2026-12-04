@@ -399,9 +399,9 @@ function WhoItsFor() {
         <Reveal className={s.headRow}>
           <div>
             <p className={s.eyebrow}>Who it’s for</p>
-            <h2 id="who-title">Built for brands that sell on cash on delivery.</h2>
+            <h2 id="who-title">Built for Indian D2C brands.</h2>
           </div>
-          <p>If you ship cash-on-delivery orders from Shopify or WooCommerce, it fits. Whatever you sell.</p>
+          <p>If you sell on Shopify or WooCommerce, it fits. Whatever you sell.</p>
         </Reveal>
         <div className={s.catGrid}>
           {CATEGORIES.map((cat, i) => (
@@ -412,10 +412,10 @@ function WhoItsFor() {
           ))}
         </div>
         <Reveal className={s.moreCats}>
-          <p>Works the same for every COD category</p>
+          <p>Works for every category</p>
           <ul>
             {MORE_CATEGORIES.map((name) => <li key={name}>{name}</li>)}
-            <li data-more>+ anything you ship on COD</li>
+            <li data-more>+ whatever you sell</li>
           </ul>
         </Reveal>
       </div>
