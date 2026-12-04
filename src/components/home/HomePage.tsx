@@ -8,15 +8,19 @@ import {
   CheckCircle,
   ClockCountdown,
   Copy,
-  Lightning,
-  PhoneCall,
+  MapPinLine,
+  PauseCircle,
+  PhoneSlash,
   Play,
   ShieldCheck,
+  ShoppingCart,
   Storefront,
   Tag,
   Translate,
+  Truck,
   UserSwitch,
   WhatsappLogo,
+  X,
 } from '@phosphor-icons/react';
 import {
   CallExperience,
@@ -26,18 +30,21 @@ import {
   IntegrationStrip,
   LossSection,
   PricingSection,
-  ShipOrHoldGame,
   TrialSiteFrame,
-  WhatsAppSection,
   useTrial,
 } from '@/components/landing/TrialHomepage';
-import { CASE_STUDY, COST_PER_RTO } from '@/lib/case-study';
-import { formatInr } from '@/lib/calculator';
+import { COST_PER_RTO } from '@/lib/case-study';
+import { PRICING_TIERS, formatInr } from '@/lib/calculator';
 import { trackEvent } from '@/lib/analytics';
-import { FeaturePanels } from './FeaturePanels';
 import s from './HomePage.module.css';
 
 const SIGNUP_URL = 'https://dashboard.recoveragent.ai/signup';
+const tier = (id: 'starter' | 'growth' | 'scale') => PRICING_TIERS.find((t) => t.id === id)!;
+const STARTER = tier('starter');
+const GROWTH = tier('growth');
+const SCALE = tier('scale');
+/** Returns stopped at the average RTO cost that cover the Starter plan. */
+const BREAK_EVEN = Math.ceil(STARTER.base / COST_PER_RTO);
 
 /** Fades a block up once it scrolls into view. Content stays visible without motion. */
 function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
@@ -55,115 +62,153 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
   );
 }
 
-function Wave({ bars = 18 }: { bars?: number }) {
+function DemoButton({ source, label = 'Book a demo', light = false }: { source: string; label?: string; light?: boolean }) {
+  const onTrial = useTrial();
   return (
-    <span className={s.wave} aria-hidden>
-      {Array.from({ length: bars }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 6) * 0.12}s`, height: `${30 + ((i * 41) % 60)}%` }} />)}
-    </span>
+    <button type="button" className={light ? s.btnLight : s.btnPrimary} onClick={() => { trackEvent('cta_clicked', { cta: 'book_demo', source }); onTrial(); }}>
+      <CalendarCheck size={18} weight="bold" aria-hidden /> {label}
+    </button>
   );
 }
 
-/* ───────── Hero ───────── */
+/* ───────── Hero: the product is the visual ───────── */
 
 function HomeHero() {
-  const onTrial = useTrial();
   return (
     <section className={s.hero} id="top">
       <div className={s.heroBlobs} aria-hidden />
       <div className={s.heroInner}>
         <div className={s.heroCopy}>
-          <p className={s.heroBadge}><span className={s.dot} />AI voice agent for Indian D2C brands</p>
+          <p className={s.heroBadge}><span className={s.dot} />For Indian D2C brands selling on COD</p>
           <h1>Stop shipping orders <span>that come back.</span></h1>
           <p className={s.heroLead}>
-            RecoverAgent calls every COD buyer before you dispatch, recovers abandoned checkouts and saves failed
-            deliveries — in Hindi, English and four more Indian languages.
+            RecoverAgent calls every COD buyer before you dispatch. It confirms the order, fixes the address and flags the
+            ones nobody wants, in Hindi, English and 4 more Indian languages.
+          </p>
+          <p className={s.heroProof}>
+            Average RTO <strong>32% → 17%</strong> across 100+ brands
+            <a href="#case-study">See the data <ArrowRight size={13} weight="bold" aria-hidden /></a>
           </p>
           <div className={s.heroActions}>
-            <button type="button" className={s.btnPrimary} onClick={() => { trackEvent('cta_clicked', { cta: 'book_demo', source: 'hero' }); onTrial(); }}>
-              <CalendarCheck size={18} weight="bold" aria-hidden /> Book a demo
-            </button>
-            <a className={s.btnSecondary} href={SIGNUP_URL} onClick={() => trackEvent('cta_clicked', { cta: 'sign_up', source: 'hero' })}>
-              <span><b>Start free trial</b><small>14 days free · No setup fee</small></span><ArrowRight size={17} weight="bold" aria-hidden />
+            <DemoButton source="hero" />
+            <a className={s.textLink} href={SIGNUP_URL} onClick={() => trackEvent('cta_clicked', { cta: 'sign_up', source: 'hero' })}>
+              or start a 14-day free trial <ArrowRight size={14} weight="bold" aria-hidden />
             </a>
           </div>
-          <ul className={s.heroTicks}>
-            <li><CheckCircle size={18} weight="fill" aria-hidden />Shopify &amp; WooCommerce</li>
-            <li><CheckCircle size={18} weight="fill" aria-hidden />Live in 2–3 days</li>
-            <li><CheckCircle size={18} weight="fill" aria-hidden />No annual lock-in</li>
-          </ul>
+          <p className={s.heroPrice}>
+            From {formatInr(STARTER.base)}/month · Pays for itself after {BREAK_EVEN} stopped returns
+          </p>
         </div>
 
-        <div className={s.heroVisual}>
-          <div className={s.heroPhoto}>
-            <Image src="/images/home/hero.webp" alt="A D2C brand founder checking order updates on her phone in her warehouse" fill priority sizes="(max-width: 900px) 92vw, 520px" />
-          </div>
-          <div className={`${s.float} ${s.floatCall}`} aria-hidden>
-            <span className={s.floatIconBlue}><PhoneCall size={18} weight="fill" /></span>
-            <div><small>AI calling buyer · Hindi</small><Wave bars={16} /></div>
-          </div>
-          <div className={`${s.float} ${s.floatVerified}`} aria-hidden>
-            <span className={s.floatIconGreen}><CheckCircle size={20} weight="fill" /></span>
-            <div><strong>Order #1042 verified</strong><small>Shopify tag added · Ready to ship</small></div>
-          </div>
-          <div className={`${s.float} ${s.floatWa}`} aria-hidden>
-            <span className={s.floatIconWa}><WhatsappLogo size={18} weight="fill" /></span>
-            <div><strong>WhatsApp sent</strong><small>Payment link for ₹899</small></div>
-          </div>
-          <div className={`${s.float} ${s.floatRto}`} aria-hidden>
-            <small>Average RTO</small>
-            <div className={s.rtoBars}><span><i style={{ height: '100%' }} /><em>32%</em></span><span><i style={{ height: '53%' }} /><em>17%</em></span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── Impact numbers ───────── */
-
-function ImpactStats() {
-  const tiles = [
-    { tone: 'blue', value: '32% → 17%', label: 'Average RTO across 100+ brands on RecoverAgent' },
-    { tone: 'green', value: CASE_STUDY.orders.toLocaleString('en-IN'), label: 'COD orders called for one apparel brand in 30 days' },
-    { tone: 'amber', value: formatInr(CASE_STUDY.cancelled * COST_PER_RTO), label: 'RTO cost that brand avoided in a single month' },
-    { tone: 'violet', value: '6', label: 'Indian languages, including Hinglish' },
-  ];
-  return (
-    <section className={s.stats} aria-label="Results">
-      <div className={s.wrap}>
-        <div className={s.statGrid}>
-          {tiles.map((tile, i) => (
-            <Reveal key={tile.label} delay={i * 0.08} className={s.stat}>
-              <div data-tone={tile.tone} className={s.statInner}>
-                <strong>{tile.value}</strong>
-                <p>{tile.label}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── Hear a real call ───────── */
-
-function ListenSection() {
-  return (
-    <section className={s.listen} id="listen" aria-labelledby="listen-title">
-      <div className={`${s.wrap} ${s.listenGrid}`}>
-        <Reveal className={s.listenMedia}>
-          <div className={s.listenPhoto}>
-            <Image src="/images/home/listen.webp" alt="A buyer smiling while taking a call about his order" fill sizes="(max-width: 900px) 92vw, 520px" />
-          </div>
-          <div className={s.listenQuote}>
-            <span><Translate size={18} weight="bold" aria-hidden /></span>
-            <p><strong id="listen-title">Your buyer hears a polite call in their own language.</strong> Not a robot reading a script.</p>
-          </div>
-        </Reveal>
-        <Reveal delay={0.1} className={s.listenPlayer}>
+        <div className={s.heroPlayer}>
           <CallExperience />
+          <div className={s.heroChip} aria-hidden>
+            <span><Storefront size={16} weight="fill" /></span>
+            <div><strong>Outcome synced to Shopify</strong><small>Tag added · WhatsApp sent to buyer</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────── Product: COD core + add-ons ───────── */
+
+const OUTCOMES = [
+  { icon: CheckCircle, tone: 'ok', title: 'Confirmed', text: 'Tagged verified. You ship it.' },
+  { icon: X, tone: 'bad', title: 'Cancelled', text: 'Held before a courier ever picks it up.' },
+  { icon: MapPinLine, tone: 'blue', title: 'Wrong address', text: 'Corrected on the call and saved to the order.' },
+  { icon: PhoneSlash, tone: 'warn', title: 'Unreachable', text: 'Retried up to 3 times, then flagged for your team.' },
+];
+
+const ROWS = [
+  { id: '#1042', name: 'Priya S. · ₹1,299', status: 'Verified', tone: 'ok', play: true },
+  { id: '#1043', name: 'Rahul K. · ₹2,450', status: 'RTO-Hold', tone: 'bad', play: true },
+  { id: '#1044', name: 'Anita M. · ₹899', status: 'Address fixed', tone: 'blue', play: true },
+  { id: '#1045', name: 'Vikram P. · ₹1,750', status: 'Unreachable · retry 2', tone: 'warn', play: false },
+];
+
+function ProductSection() {
+  return (
+    <section className={s.product} id="features" aria-labelledby="product-title">
+      <div className={s.wrap}>
+        <Reveal className={s.head}>
+          <p className={s.eyebrow}>What it does</p>
+          <h2 id="product-title">Every COD order confirmed before it ships.</h2>
         </Reveal>
+
+        <Reveal className={s.core}>
+          <div className={s.coreCopy}>
+            <span className={s.planPill}>Included in every plan</span>
+            <h3>COD confirmation calls</h3>
+            <p>Every order gets one of four outcomes. Your team only looks at the exceptions.</p>
+            <ul className={s.outcomes}>
+              {OUTCOMES.map(({ icon: Icon, tone, title, text }) => (
+                <li key={title} data-tone={tone}>
+                  <span><Icon size={18} weight="bold" aria-hidden /></span>
+                  <div><strong>{title}</strong><small>{text}</small></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={s.dash} role="img" aria-label="Sample dashboard: four COD orders with their call outcomes, tags synced to Shopify">
+            <div className={s.dashTop}>
+              <span className={s.dashDots} aria-hidden><i /><i /><i /></span>
+              <strong>Orders · Today</strong>
+              <span className={s.dashLive}><i />Calling</span>
+            </div>
+            <div className={s.dashKpis}>
+              <div><small>Called</small><b>48</b></div>
+              <div><small>Verified</small><b data-tone="ok">36</b></div>
+              <div><small>Held</small><b data-tone="bad">7</b></div>
+            </div>
+            <ul className={s.dashRows}>
+              {ROWS.map((row) => (
+                <li key={row.id}>
+                  <span className={s.dashId}>{row.id}</span>
+                  <span className={s.dashName}>{row.name}</span>
+                  <span className={s.dashStatus} data-tone={row.tone}>{row.status}</span>
+                  <span className={s.dashPlay} data-off={!row.play || undefined}>{row.play ? <Play size={11} weight="fill" /> : <ClockCountdown size={13} weight="bold" />}</span>
+                </li>
+              ))}
+            </ul>
+            <div className={s.dashFoot}>
+              <span><Tag size={13} weight="fill" aria-hidden /> Tags synced to Shopify</span>
+              <small>Sample data</small>
+            </div>
+          </div>
+        </Reveal>
+
+        <div className={s.addons}>
+          <Reveal className={s.addon}>
+            <div className={s.addonHead}>
+              <span className={s.addonIcon} data-tone="green"><ShoppingCart size={20} weight="duotone" aria-hidden /></span>
+              <span className={s.planPill} data-tone="green">Add-on · {GROWTH.name} plan {formatInr(GROWTH.base)}/mo</span>
+            </div>
+            <h3>Abandoned checkout recovery</h3>
+            <p>Calls shoppers who left at checkout, answers their question and sends a payment link on WhatsApp.</p>
+            <div className={s.chat} aria-hidden>
+              <span data-me>Is size M available in black?</span>
+              <span>Yes, M in black is in stock. Shall I send the link to complete your order?</span>
+              <span className={s.chatWa}><WhatsappLogo size={13} weight="fill" /> Payment link sent · ₹1,299</span>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08} className={s.addon}>
+            <div className={s.addonHead}>
+              <span className={s.addonIcon} data-tone="indigo"><Truck size={20} weight="duotone" aria-hidden /></span>
+              <span className={s.planPill} data-tone="indigo">Add-on · {SCALE.name} plan {formatInr(SCALE.base)}/mo</span>
+            </div>
+            <h3>Failed delivery (NDR) recovery</h3>
+            <p>When a courier marks an order undelivered, the AI calls the buyer and books a new attempt.</p>
+            <ol className={s.timeline} aria-hidden>
+              <li data-tone="bad"><b>10:12</b>Courier: buyer not available</li>
+              <li><b>10:15</b>AI calls buyer · Hindi</li>
+              <li data-tone="ok"><b>10:17</b>Re-attempt booked for tomorrow</li>
+            </ol>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -175,7 +220,7 @@ const STEPS = [
   { img: '/images/home/step-order.webp', title: 'A COD order lands', text: 'Shopify or WooCommerce sends the order to RecoverAgent the moment it is placed.' },
   { img: '/images/home/step-call.webp', title: 'The AI calls the buyer', text: 'At the time you set, in the buyer’s language. Retries and a WhatsApp nudge if they miss it.' },
   { img: '/images/home/step-understand.webp', title: 'It understands the answer', text: 'Confirmed, cancelled, wrong address or unreachable. Questions are handled on the call.' },
-  { img: '/images/home/step-update.webp', title: 'Your store updates itself', text: 'The order is tagged in Shopify and the buyer gets a WhatsApp confirmation. Your team only sees exceptions.' },
+  { img: '/images/home/step-update.webp', title: 'Your store updates itself', text: 'The order is tagged in Shopify and the buyer gets a WhatsApp confirmation.' },
 ];
 
 function HowItWorks() {
@@ -184,7 +229,7 @@ function HowItWorks() {
       <div className={s.wrap}>
         <Reveal className={s.head}>
           <p className={s.eyebrow}>How it works</p>
-          <h2 id="how-title">From order to outcome, without your team picking up a phone.</h2>
+          <h2 id="how-title">Live in 2–3 days. No one on your team picks up a phone.</h2>
         </Reveal>
         <ol className={s.steps}>
           {STEPS.map((step, i) => (
@@ -203,6 +248,52 @@ function HowItWorks() {
   );
 }
 
+/* ───────── Why a call ───────── */
+
+const COMPARE_COLS = ['RTO risk scores', 'WhatsApp / SMS confirmation', 'In-house calling team', 'RecoverAgent'];
+const COMPARE_ROWS: { label: string; cells: [string, string, string, string] }[] = [
+  { label: 'How it decides', cells: ['Predicts risk from past data. Never asks the buyer.', 'Asks for a reply. Many buyers never answer.', 'Asks the buyer, when someone has time.', 'Asks every buyer on a real call.'] },
+  { label: 'Wrong address', cells: ['Can’t fix it', 'Rarely fixed over text', 'Fixed, if they get through', 'Fixed on the call and saved to the order'] },
+  { label: 'Reach', cells: ['No contact with the buyer', 'Only buyers who read and reply', 'Office hours, one call at a time', 'Every COD order, 6 languages, up to 3 retries'] },
+  { label: 'Cost', cells: ['Per-order fee', 'Low per message', 'Salaries, training, attrition', `From ${formatInr(STARTER.base)}/mo, ${STARTER.includedCalls} orders included`] },
+  { label: 'Proof', cells: ['A score', 'A read receipt', 'A note in a sheet', 'Call recording and a Shopify tag'] },
+];
+
+function CompareSection() {
+  return (
+    <section className={s.compare} id="compare" aria-labelledby="compare-title">
+      <div className={s.wrap}>
+        <Reveal className={s.head}>
+          <p className={s.eyebrow}>Why calls</p>
+          <h2 id="compare-title">Why a call, and not another tool?</h2>
+        </Reveal>
+        <Reveal className={s.tableWrap}>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th scope="col"><span className="sr-only">Compare</span></th>
+                {COMPARE_COLS.map((col, i) => <th key={col} scope="col" data-us={i === 3 || undefined}>{col}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE_ROWS.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  {row.cells.map((cell, i) => <td key={i} data-us={i === 3 || undefined} data-label={COMPARE_COLS[i]}><span>{i === 3 && <CheckCircle size={16} weight="fill" aria-hidden />}{cell}</span></td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Reveal>
+        <Reveal className={s.compareFoot}>
+          <p><PauseCircle size={20} weight="duotone" aria-hidden /> <span><strong>Already use RTO scores?</strong> Keep them. RecoverAgent calls the orders they flag.</span></p>
+          <DemoButton source="compare" />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 /* ───────── Who it is for ───────── */
 
 const CATEGORIES = [
@@ -213,7 +304,6 @@ const CATEGORIES = [
 ];
 
 function WhoItsFor() {
-  const onTrial = useTrial();
   return (
     <section className={s.who} aria-labelledby="who-title">
       <div className={s.wrap}>
@@ -227,15 +317,10 @@ function WhoItsFor() {
         <div className={s.catGrid}>
           {CATEGORIES.map((cat, i) => (
             <Reveal key={cat.title} delay={i * 0.08} className={s.cat}>
-              <div className={s.catPhoto}><Image src={cat.img} alt="" fill sizes="(max-width: 700px) 92vw, (max-width: 1100px) 45vw, 280px" /></div>
+              <div className={s.catPhoto}><Image src={cat.img} alt="" fill sizes="(max-width: 700px) 46vw, (max-width: 1100px) 45vw, 280px" /></div>
               <div className={s.catBody}><h3>{cat.title}</h3><p>{cat.text}</p></div>
             </Reveal>
           ))}
-        </div>
-        <div className={s.centerCta}>
-          <button type="button" className={s.btnPrimary} onClick={() => { trackEvent('cta_clicked', { cta: 'book_demo', source: 'who' }); onTrial(); }}>
-            See it on your store <ArrowRight size={17} weight="bold" aria-hidden />
-          </button>
         </div>
       </div>
     </section>
@@ -283,60 +368,18 @@ function TrustSection() {
             <div className={s.miniClock}><b>9 pm</b><i /><b>9 am</b><small>No calls</small></div>
           </Reveal>
           <Reveal delay={0.05} className={s.tile}>
-            <span className={s.tileIcon}><PhoneCall size={22} weight="duotone" aria-hidden /></span>
-            <h3>Up to 3 retries</h3>
-            <p>Missed calls are retried, with a WhatsApp nudge in between.</p>
-            <div className={s.miniRetry}><span>1</span><span>2</span><span data-ok>3 ✓</span></div>
-          </Reveal>
-          <Reveal delay={0.1} className={s.tile}>
             <span className={s.tileIcon}><Copy size={22} weight="duotone" aria-hidden /></span>
             <h3>Duplicate orders caught</h3>
             <p>Repeat COD orders from the same number are flagged.</p>
             <div className={s.miniTags}><span>#2041</span><span data-warn>#2047 · Duplicate</span></div>
           </Reveal>
-          <Reveal delay={0.15} className={s.tile}>
+          <Reveal delay={0.1} className={s.tile}>
             <span className={s.tileIcon}><UserSwitch size={22} weight="duotone" aria-hidden /></span>
             <h3>Human handoff</h3>
             <p>Anything the AI shouldn’t handle goes to your team with full context.</p>
             <div className={s.miniTags}><span data-blue>Escalated to ops</span></div>
           </Reveal>
-          <Reveal delay={0.2} className={`${s.tile} ${s.tileWide}`}>
-            <span className={s.tileIcon}><Play size={22} weight="duotone" aria-hidden /></span>
-            <div>
-              <h3>Every call recorded and tagged</h3>
-              <p>Listen to any call from the dashboard. Outcomes sync to Shopify as tags.</p>
-            </div>
-            <div className={s.miniPlayer}><span><Play size={14} weight="fill" aria-hidden /></span><Wave bars={30} /><small>1:01</small></div>
-            <div className={s.miniTags}><span data-ok><Tag size={12} weight="fill" aria-hidden /> RA_COD_verified</span><span data-warn><Tag size={12} weight="fill" aria-hidden /> RTO-Hold</span><span data-blue><Storefront size={12} weight="fill" aria-hidden /> Synced</span></div>
-          </Reveal>
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* ───────── Trial strip ───────── */
-
-function TrialStrip() {
-  const onTrial = useTrial();
-  const steps = [
-    { icon: Storefront, day: 'Day 1', title: 'Connect your store' },
-    { icon: Lightning, day: 'Day 2–3', title: 'Go live on real orders' },
-    { icon: CheckCircle, day: 'Day 14', title: 'Decide with your numbers' },
-  ];
-  return (
-    <section className={s.trialStrip} aria-labelledby="trial-strip-title">
-      <div className={`${s.wrap} ${s.trialCard}`}>
-        <div>
-          <p className={s.eyebrowLight}>14-day free trial</p>
-          <h2 id="trial-strip-title">Don’t take our word for it. Take your own numbers.</h2>
-        </div>
-        <ol>
-          {steps.map(({ icon: Icon, day, title }) => <li key={day}><span><Icon size={20} weight="duotone" aria-hidden /></span><small>{day}</small><strong>{title}</strong></li>)}
-        </ol>
-        <button type="button" className={s.btnLight} onClick={() => { trackEvent('cta_clicked', { cta: 'book_demo', source: 'trial_strip' }); onTrial(); }}>
-          Book a demo <ArrowRight size={17} weight="bold" aria-hidden />
-        </button>
       </div>
     </section>
   );
@@ -347,17 +390,13 @@ export function HomePage() {
     <TrialSiteFrame isHome>
       <HomeHero />
       <IntegrationStrip />
-      <ImpactStats />
-      <FeaturePanels />
-      <ListenSection />
+      <ProductSection />
       <HowItWorks />
       <CaseStudySection />
+      <CompareSection />
       <WhoItsFor />
-      <ShipOrHoldGame />
-      <WhatsAppSection />
-      <LossSection />
       <TrustSection />
-      <TrialStrip />
+      <LossSection />
       <PricingSection />
       <FaqSection />
       <FinalSection />

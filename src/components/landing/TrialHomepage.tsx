@@ -148,7 +148,7 @@ export function TrialButton({ onClick, children, variant = 'primary', source }: 
 const navLinks = [
   { label: 'Case study', home: '#case-study', page: '/#case-study' },
   { label: 'How it works', home: '#how', page: '/how-it-works' },
-  { label: 'Ship or hold?', home: '#game', page: '/#game' },
+  { label: 'Why calls', home: '#compare', page: '/#compare' },
   { label: 'RTO calculator', home: '#calc', page: '/loss-calculator' },
   { label: 'Pricing', home: '#pricing', page: '/plans' },
   { label: 'FAQ', home: '#faq', page: '/faq' },
@@ -170,7 +170,7 @@ function Header({ isHome, checkoutFirst = false }: { isHome: boolean; checkoutFi
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
-  const links = navLinks.filter((link) => !checkoutFirst || !['#case-study', '#game'].includes(link.home)).map((link) => [isHome ? link.home : link.page, checkoutFirst && link.home === '#game' ? 'Shopper questions' : checkoutFirst && link.home === '#calc' ? 'Checkout calculator' : link.label] as const);
+  const links = navLinks.filter((link) => !checkoutFirst || !['#case-study', '#compare'].includes(link.home)).map((link) => [isHome ? link.home : link.page, checkoutFirst && link.home === '#game' ? 'Shopper questions' : checkoutFirst && link.home === '#calc' ? 'Checkout calculator' : link.label] as const);
   return <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
     <a href={checkoutFirst ? 'https://www.recoveragent.ai/' : isHome ? '#top' : '/'} className={styles.brand} aria-label="RecoverAgent home">
       <Image src="/recover-agent-logo-transparent.png" width={500} height={250} alt="RecoverAgent" priority />
