@@ -973,3 +973,23 @@
   .sliderPair { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .sliderPair .sliderTop { display: flex; gap: 8px; }
 }
+
+/* Pricing on phones: one swipeable row of plans instead of three stacked cards. */
+.pricingSwipe { display: none; }
+@media (max-width: 640px) {
+  .pricingGrid { display: flex; gap: 12px; width: 100%; padding: 6px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .pricingGrid::-webkit-scrollbar { display: none; }
+  .pricingCard { flex: 0 0 82%; padding: 20px; scroll-snap-align: start; }
+  .pricingCard:hover { transform: none; }
+  .pricingPrice { margin-top: 14px !important; font-size: 36px; }
+  .pricingAllowance { font-size: 13px; }
+  .pricingFeatures { gap: 7px; margin: 14px 0 18px; padding-top: 14px; }
+  .pricingFeatures li { font-size: 14px; }
+  .pricingSwipe { display: block; margin: 0 auto !important; color: var(--muted); font-size: 12.5px; font-weight: 600; text-align: center; }
+  .whatsappIncluded { padding: 14px; gap: 10px; }
+  .whatsappIncluded p { font-size: 14px; }
+  .whatsappIncluded ul { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  .whatsappIncluded ul::-webkit-scrollbar { display: none; }
+  .whatsappIncluded li { flex: none; font-size: 12px; }
+  .pricingNote { font-size: 13px; }
+}

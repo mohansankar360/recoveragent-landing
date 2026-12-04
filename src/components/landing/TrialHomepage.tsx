@@ -1167,6 +1167,7 @@ export function PricingSection({ checkoutFirst = false }: { checkoutFirst?: bool
         {checkoutFirst ? <a href={SIGNUP_URL} className={tier.recommended ? styles.trialButton : styles.outlineButton} onClick={() => trackEvent('cta_clicked', { cta: 'sign_up', source: 'checkout_pricing', tier: tier.id })}>Start free trial<ArrowRight size={16} aria-hidden="true" /></a> : <button type="button" className={tier.recommended ? styles.trialButton : styles.outlineButton} onClick={() => { trackEvent('cta_clicked', { cta: 'book_demo', source: 'pricing', tier: tier.id }); onTrial(); }}>Book a demo<ArrowRight size={16} aria-hidden="true" /></button>}
       </article>)}
     </div>
+    <p className={styles.pricingSwipe} aria-hidden="true">Swipe to see all plans →</p>
     <div className={styles.whatsappIncluded}>
       <p><WhatsappLogo size={20} weight="fill" aria-hidden="true" /><strong>WhatsApp flows in every plan:</strong></p>
       <ul>{ALL_PLANS_WHATSAPP.map((feature) => <li key={feature}>{feature}</li>)}</ul>
