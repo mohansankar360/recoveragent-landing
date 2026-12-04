@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   CalendarCheck,
+  ChatCircleDots,
   CheckCircle,
   ClockCountdown,
   Copy,
@@ -113,21 +114,69 @@ function HomeHero() {
   );
 }
 
-/* ───────── Product: COD core + add-ons ───────── */
+/* ───────── Product: COD core + two add-on workflows ───────── */
 
-const OUTCOMES = [
+type Outcome = { icon: React.ElementType; tone: string; title: string; text: string };
+
+const COD_OUTCOMES: Outcome[] = [
   { icon: CheckCircle, tone: 'ok', title: 'Confirmed', text: 'Tagged verified. You ship it.' },
   { icon: X, tone: 'bad', title: 'Cancelled', text: 'Held before a courier ever picks it up.' },
   { icon: MapPinLine, tone: 'blue', title: 'Wrong address', text: 'Corrected on the call and saved to the order.' },
   { icon: PhoneSlash, tone: 'warn', title: 'Unreachable', text: 'Retried up to 3 times, then flagged for your team.' },
 ];
 
-const ROWS = [
+const CHECKOUT_OUTCOMES: Outcome[] = [
+  { icon: CheckCircle, tone: 'ok', title: 'Order placed on the call', text: 'Recovered and tagged Cart-Recovered in Shopify.' },
+  { icon: ChatCircleDots, tone: 'blue', title: 'Doubt cleared', text: 'Size, delivery date or COD questions answered live.' },
+  { icon: WhatsappLogo, tone: 'ok', title: 'Payment link on WhatsApp', text: 'Sent the moment the shopper says yes.' },
+  { icon: X, tone: 'warn', title: 'Not interested', text: 'Marked on the cart, so your team stops chasing it.' },
+];
+
+const NDR_OUTCOMES: Outcome[] = [
+  { icon: CalendarCheck, tone: 'ok', title: 'Re-attempt booked', text: 'New delivery day confirmed with the buyer.' },
+  { icon: MapPinLine, tone: 'blue', title: 'Address or landmark fixed', text: 'Updated before the next attempt goes out.' },
+  { icon: X, tone: 'bad', title: 'Buyer cancels', text: 'Known early, so you stop paying for more attempts.' },
+  { icon: PhoneSlash, tone: 'warn', title: 'Unreachable', text: 'Retried, then flagged for your team.' },
+];
+
+const COD_ROWS = [
   { id: '#1042', name: 'Priya S. · ₹1,299', status: 'Verified', tone: 'ok', play: true },
   { id: '#1043', name: 'Rahul K. · ₹2,450', status: 'RTO-Hold', tone: 'bad', play: true },
   { id: '#1044', name: 'Anita M. · ₹899', status: 'Address fixed', tone: 'blue', play: true },
   { id: '#1045', name: 'Vikram P. · ₹1,750', status: 'Unreachable · retry 2', tone: 'warn', play: false },
 ];
+
+function Outcomes({ items }: { items: Outcome[] }) {
+  return (
+    <ul className={s.outcomes}>
+      {items.map(({ icon: Icon, tone, title, text }) => (
+        <li key={title} data-tone={tone}>
+          <span><Icon size={18} weight="bold" aria-hidden /></span>
+          <div><strong>{title}</strong><small>{text}</small></div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DashTop({ title, live }: { title: string; live: string }) {
+  return (
+    <div className={s.dashTop}>
+      <span className={s.dashDots} aria-hidden><i /><i /><i /></span>
+      <strong>{title}</strong>
+      <span className={s.dashLive}><PhoneCall size={13} weight="fill" aria-hidden />{live}</span>
+    </div>
+  );
+}
+
+function DashFoot({ tag }: { tag: string }) {
+  return (
+    <div className={s.dashFoot}>
+      <span><Tag size={13} weight="fill" aria-hidden /> {tag}</span>
+      <small>Sample data</small>
+    </div>
+  );
+}
 
 function ProductSection() {
   return (
@@ -136,78 +185,84 @@ function ProductSection() {
         <Reveal className={s.head}>
           <p className={s.eyebrow}>What it does</p>
           <h2 id="product-title">Every COD order confirmed before it ships.</h2>
+          <p className={s.headSub}>Then add checkout recovery and failed delivery follow-up, on the same AI agent.</p>
         </Reveal>
 
-        <Reveal className={s.core}>
-          <div className={s.coreCopy}>
-            <span className={s.planPill}>Included in every plan</span>
-            <h3>COD confirmation calls</h3>
-            <p>Every order gets one of four outcomes. Your team only looks at the exceptions.</p>
-            <ul className={s.outcomes}>
-              {OUTCOMES.map(({ icon: Icon, tone, title, text }) => (
-                <li key={title} data-tone={tone}>
-                  <span><Icon size={18} weight="bold" aria-hidden /></span>
-                  <div><strong>{title}</strong><small>{text}</small></div>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className={s.dash} role="img" aria-label="Sample dashboard: four COD orders with their call outcomes, tags synced to Shopify">
-            <div className={s.dashTop}>
-              <span className={s.dashDots} aria-hidden><i /><i /><i /></span>
-              <strong>Orders · Today</strong>
-              <span className={s.dashLive}><PhoneCall size={13} weight="fill" aria-hidden />Calling</span>
+        <div className={s.panels}>
+          <Reveal className={s.core}>
+            <div className={s.coreCopy}>
+              <span className={s.planPill}>Included in every plan</span>
+              <h3>COD confirmation calls</h3>
+              <p>Every order gets one of four outcomes. Your team only looks at the exceptions.</p>
+              <Outcomes items={COD_OUTCOMES} />
             </div>
-            <div className={s.dashKpis}>
-              <div><small>Called</small><b>48</b></div>
-              <div><small>Verified</small><b data-tone="ok">36</b></div>
-              <div><small>Held</small><b data-tone="bad">7</b></div>
-            </div>
-            <ul className={s.dashRows}>
-              {ROWS.map((row) => (
-                <li key={row.id}>
-                  <span className={s.dashId}>{row.id}</span>
-                  <span className={s.dashName}>{row.name}</span>
-                  <span className={s.dashStatus} data-tone={row.tone}>{row.status}</span>
-                  <span className={s.dashPlay} data-off={!row.play || undefined}>{row.play ? <Play size={11} weight="fill" /> : <ClockCountdown size={13} weight="bold" />}</span>
-                </li>
-              ))}
-            </ul>
-            <div className={s.dashFoot}>
-              <span><Tag size={13} weight="fill" aria-hidden /> Tags synced to Shopify</span>
-              <small>Sample data</small>
-            </div>
-          </div>
-        </Reveal>
-
-        <div className={s.addons}>
-          <Reveal className={s.addon}>
-            <div className={s.addonHead}>
-              <span className={s.addonIcon} data-tone="green"><ShoppingCart size={20} weight="duotone" aria-hidden /></span>
-              <span className={s.planPill} data-tone="green">Add-on · {GROWTH.name} plan {formatInr(GROWTH.base)}/mo</span>
-            </div>
-            <h3>Abandoned checkout recovery</h3>
-            <p>Calls shoppers who left at checkout, answers their question and sends a payment link on WhatsApp.</p>
-            <div className={s.chat} aria-hidden>
-              <p className={s.chatLine} data-me><span className={s.chatCall}><PhoneCall size={12} weight="fill" /></span><span>Is size M available in black?</span></p>
-              <p className={s.chatLine}><span className={s.chatCall} data-ai><PhoneCall size={12} weight="fill" /></span><span>Yes, M in black is in stock. Shall I send the link to complete your order?</span></p>
-              <span className={s.chatWa}><WhatsappLogo size={13} weight="fill" /> Payment link sent · ₹1,299</span>
+            <div className={s.dash} role="img" aria-label="Sample dashboard: four COD orders with their call outcomes, tags synced to Shopify">
+              <DashTop title="Orders · Today" live="Calling" />
+              <div className={s.dashKpis}>
+                <div><small>Called</small><b>48</b></div>
+                <div><small>Verified</small><b data-tone="ok">36</b></div>
+                <div><small>Held</small><b data-tone="bad">7</b></div>
+              </div>
+              <ul className={s.dashRows}>
+                {COD_ROWS.map((row) => (
+                  <li key={row.id}>
+                    <span className={s.dashId}>{row.id}</span>
+                    <span className={s.dashName}>{row.name}</span>
+                    <span className={s.dashStatus} data-tone={row.tone}>{row.status}</span>
+                    <span className={s.dashPlay} data-off={!row.play || undefined}>{row.play ? <Play size={11} weight="fill" /> : <ClockCountdown size={13} weight="bold" />}</span>
+                  </li>
+                ))}
+              </ul>
+              <DashFoot tag="Tags synced to Shopify" />
             </div>
           </Reveal>
 
-          <Reveal delay={0.08} className={s.addon}>
-            <div className={s.addonHead}>
-              <span className={s.addonIcon} data-tone="indigo"><Truck size={20} weight="duotone" aria-hidden /></span>
-              <span className={s.planPill} data-tone="indigo">Add-on · {SCALE.name} plan {formatInr(SCALE.base)}/mo</span>
+          <Reveal className={s.core} >
+            <div className={s.coreCopy} data-tone="green">
+              <span className={s.planPill} data-tone="green"><ShoppingCart size={14} weight="bold" aria-hidden /> Add-on · {GROWTH.name} plan {formatInr(GROWTH.base)}/mo</span>
+              <h3>Abandoned checkout recovery</h3>
+              <p>The AI calls shoppers who left at checkout, clears the doubt that stopped them and sends a payment link on WhatsApp.</p>
+              <Outcomes items={CHECKOUT_OUTCOMES} />
             </div>
-            <h3>Failed delivery (NDR) recovery</h3>
-            <p>When a courier marks an order undelivered, the AI calls the buyer and books a new attempt.</p>
-            <ol className={s.timeline} aria-hidden>
-              <li data-tone="bad"><b>10:12</b>Courier: buyer not available</li>
-              <li data-tone="call"><span className={s.timelineCall}><PhoneCall size={11} weight="fill" /></span><b>10:15</b>AI calls buyer · Hindi</li>
-              <li data-tone="ok"><b>10:17</b>Re-attempt booked for tomorrow</li>
-            </ol>
+            <div className={s.dash} role="img" aria-label="Sample recovery call: the shopper asks about size, the AI confirms stock and sends a payment link on WhatsApp">
+              <DashTop title="Abandoned checkouts · Today" live="Calling" />
+              <div className={s.dashKpis}>
+                <div><small>Abandoned</small><b>24</b></div>
+                <div><small>Reached</small><b>17</b></div>
+                <div><small>Recovered</small><b data-tone="ok">5</b></div>
+              </div>
+              <div className={s.chat}>
+                <p className={s.chatLine} data-me><span className={s.chatCall}><PhoneCall size={12} weight="fill" /></span><span>Is size M available in black?</span></p>
+                <p className={s.chatLine}><span className={s.chatCall} data-ai><PhoneCall size={12} weight="fill" /></span><span>Yes, M in black is in stock. Shall I send the link to complete your order?</span></p>
+                <p className={s.chatLine} data-me><span className={s.chatCall}><PhoneCall size={12} weight="fill" /></span><span>Haan, bhej do.</span></p>
+                <span className={s.chatWa}><WhatsappLogo size={13} weight="fill" /> Payment link sent · ₹1,299</span>
+              </div>
+              <DashFoot tag="Cart-Recovered synced to Shopify" />
+            </div>
+          </Reveal>
+
+          <Reveal className={s.core}>
+            <div className={s.coreCopy} data-tone="indigo">
+              <span className={s.planPill} data-tone="indigo"><Truck size={14} weight="bold" aria-hidden /> Add-on · {SCALE.name} plan {formatInr(SCALE.base)}/mo</span>
+              <h3>Failed delivery (NDR) follow-up</h3>
+              <p>When a courier marks an order undelivered, the AI calls the buyer within minutes and saves the delivery before it turns into a return.</p>
+              <Outcomes items={NDR_OUTCOMES} />
+            </div>
+            <div className={s.dash} role="img" aria-label="Sample NDR timeline: courier reports buyer not available, AI calls the buyer, re-attempt booked for tomorrow">
+              <DashTop title="Failed deliveries · Today" live="Calling" />
+              <div className={s.dashKpis}>
+                <div><small>NDRs</small><b>12</b></div>
+                <div><small>Reached</small><b>9</b></div>
+                <div><small>Rebooked</small><b data-tone="ok">7</b></div>
+              </div>
+              <ol className={s.timeline}>
+                <li data-tone="bad"><b>10:12</b>Courier: buyer not available · #1051</li>
+                <li data-tone="call"><span className={s.timelineCall}><PhoneCall size={11} weight="fill" /></span><b>10:15</b>AI calls buyer · Hindi</li>
+                <li><b>10:16</b>Landmark added: near Ram Mandir gate</li>
+                <li data-tone="ok"><b>10:17</b>Re-attempt booked for tomorrow</li>
+              </ol>
+              <DashFoot tag="NDR-Reattempt synced to Shopify" />
+            </div>
           </Reveal>
         </div>
       </div>
