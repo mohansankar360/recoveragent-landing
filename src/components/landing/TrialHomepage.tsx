@@ -45,6 +45,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import { LeadCaptureForm } from './LeadCaptureForm';
+import { LeadsFeatures } from './LeadsFeatures';
 import { faqs } from '@/lib/faq-data';
 import { PRICING_TIERS, calculateRecoveryEstimate, formatInr } from '@/lib/calculator';
 import { ALL_PLANS_WHATSAPP, PLAN_FEATURE_ROWS, PLAN_FEATURES } from '@/lib/pricing-plans';
@@ -1398,6 +1399,7 @@ export function TrialHomepage({ refinedHero = false, checkoutHook = false }: { r
       <FaqSection checkoutFirst />
       <FinalSection checkoutFirst />
     </> : <>
+      <LeadsFeatures />
       <ProofBand />
       <CaseStudySection />
       <ProblemSection />

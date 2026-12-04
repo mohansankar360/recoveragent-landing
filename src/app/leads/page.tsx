@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle, PhoneCall } from "@phosphor-icons/react/dist/ssr";
 import { LeadsResults } from "@/components/landing/LeadsResults";
 import { RecoveryAudioPlayer } from "@/components/landing/RecoveryAudioPlayer";
-import { LeadsFeatures } from "@/components/landing/LeadsFeatures";
+import { LeadsJourney } from "@/components/landing/LeadsJourney";
 import { LeadsMobileCTA } from "@/components/landing/LeadsMobileCTA";
 import { ExampleReviews } from "@/components/landing/ExampleReviews";
 import { LeadCaptureForm } from "@/components/landing/LeadCaptureForm";
@@ -51,7 +51,7 @@ export default function LeadsPage() {
 
     <LeadsResults />
 
-    <LeadsFeatures />
+    <LeadsJourney />
 
     <ExampleReviews variant="voice" />
 
