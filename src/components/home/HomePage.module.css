@@ -80,8 +80,8 @@
 .dashDots { display: flex; gap: 5px; }
 .dashDots i { width: 9px; height: 9px; border-radius: 50%; background: #d8dfeb; }
 .dashLive { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 10px; border-radius: 999px; background: #dcfce7; color: #15803d; font-size: 12px; font-weight: 700; }
-.dashLive i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: blink 1.6s ease-in-out infinite; }
-@keyframes blink { 50% { opacity: .3; } }
+.dashLive svg { animation: ring 1.8s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes ring { 0%, 60%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(14deg); } }
 .dashKpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 18px 6px; }
 .dashKpis div { padding: 12px 14px; border-radius: 14px; background: #f5f7fb; }
 .dashKpis small { display: block; font-size: 12px; font-weight: 600; color: #55627a; }
@@ -112,15 +112,21 @@
 .addon h3 { margin: 8px 0 0; font-size: 23px; font-weight: 850; letter-spacing: -.03em; color: #0b1530; }
 .addon > p { margin: 0; color: #55627a; font-size: 15.5px; line-height: 1.55; }
 .chat { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 12px; }
-.chat span { max-width: 84%; padding: 10px 13px; border-radius: 14px 14px 14px 4px; background: #fff; border: 1px solid #e3e9f4; color: #0b1530; font-size: 13.5px; line-height: 1.45; }
-.chat span[data-me] { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #2f6bff; border-color: #2f6bff; color: #fff; }
-.chat .chatWa { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; background: #dcfce7; border-color: #bbf0cf; color: #15803d; font-weight: 700; font-size: 12.5px; }
+.chatLine { display: flex; align-items: flex-end; gap: 8px; max-width: 90%; margin: 0; }
+.chatLine[data-me] { align-self: flex-end; }
+.chatLine > span:last-child { padding: 10px 13px; border-radius: 14px 14px 14px 4px; background: #fff; border: 1px solid #e3e9f4; color: #0b1530; font-size: 13.5px; line-height: 1.45; }
+.chatLine[data-me] > span:last-child { border-radius: 14px 14px 4px 14px; background: #2f6bff; border-color: #2f6bff; color: #fff; }
+.chatCall { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: #e0eaff; color: #2456e6; }
+.chatCall[data-ai] { background: #dcfce7; color: #16a34a; }
+.chatWa { padding: 8px 12px; border-radius: 12px; border: 1px solid; margin-left: 34px; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; background: #dcfce7; border-color: #bbf0cf; color: #15803d; font-weight: 700; font-size: 12.5px; }
 .timeline { position: relative; display: grid; gap: 10px; margin: auto 0 0; padding: 12px 0 0 22px; list-style: none; }
 .timeline::before { content: ""; position: absolute; top: 22px; bottom: 14px; left: 6px; border-left: 2px dashed #c7d2ea; }
 .timeline li { position: relative; padding: 10px 13px; border-radius: 12px; background: #fff; border: 1px solid #e3e9f4; color: #0b1530; font-size: 13.5px; }
 .timeline li::before { content: ""; position: absolute; left: -21px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #8291ab; box-shadow: 0 0 0 3px #f6f8fc; }
 .timeline li[data-tone="bad"]::before { background: #ef4444; }
 .timeline li[data-tone="ok"]::before { background: #22c55e; }
+.timeline li[data-tone="call"]::before { display: none; }
+.timelineCall { position: absolute; left: -28px; top: 50%; display: grid; place-items: center; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: #2f6bff; color: #fff; box-shadow: 0 0 0 3px #f6f8fc; }
 .timeline li[data-tone="ok"] { background: #f0fdf4; border-color: #bbf0cf; color: #15803d; font-weight: 700; }
 .timeline b { margin-right: 10px; color: #8291ab; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -259,6 +265,6 @@
   .compareFoot > button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heroChip, .dashLive i { animation: none; }
+  .heroChip, .dashLive svg { animation: none; }
   .cat, .catPhoto img, .btnPrimary, .btnSecondary { transition: none; }
 }

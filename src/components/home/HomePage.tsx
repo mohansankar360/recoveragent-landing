@@ -10,6 +10,7 @@ import {
   Copy,
   MapPinLine,
   PauseCircle,
+  PhoneCall,
   PhoneSlash,
   Play,
   ShieldCheck,
@@ -156,7 +157,7 @@ function ProductSection() {
             <div className={s.dashTop}>
               <span className={s.dashDots} aria-hidden><i /><i /><i /></span>
               <strong>Orders · Today</strong>
-              <span className={s.dashLive}><i />Calling</span>
+              <span className={s.dashLive}><PhoneCall size={13} weight="fill" aria-hidden />Calling</span>
             </div>
             <div className={s.dashKpis}>
               <div><small>Called</small><b>48</b></div>
@@ -189,8 +190,8 @@ function ProductSection() {
             <h3>Abandoned checkout recovery</h3>
             <p>Calls shoppers who left at checkout, answers their question and sends a payment link on WhatsApp.</p>
             <div className={s.chat} aria-hidden>
-              <span data-me>Is size M available in black?</span>
-              <span>Yes, M in black is in stock. Shall I send the link to complete your order?</span>
+              <p className={s.chatLine} data-me><span className={s.chatCall}><PhoneCall size={12} weight="fill" /></span><span>Is size M available in black?</span></p>
+              <p className={s.chatLine}><span className={s.chatCall} data-ai><PhoneCall size={12} weight="fill" /></span><span>Yes, M in black is in stock. Shall I send the link to complete your order?</span></p>
               <span className={s.chatWa}><WhatsappLogo size={13} weight="fill" /> Payment link sent · ₹1,299</span>
             </div>
           </Reveal>
@@ -204,7 +205,7 @@ function ProductSection() {
             <p>When a courier marks an order undelivered, the AI calls the buyer and books a new attempt.</p>
             <ol className={s.timeline} aria-hidden>
               <li data-tone="bad"><b>10:12</b>Courier: buyer not available</li>
-              <li><b>10:15</b>AI calls buyer · Hindi</li>
+              <li data-tone="call"><span className={s.timelineCall}><PhoneCall size={11} weight="fill" /></span><b>10:15</b>AI calls buyer · Hindi</li>
               <li data-tone="ok"><b>10:17</b>Re-attempt booked for tomorrow</li>
             </ol>
           </Reveal>
