@@ -38,7 +38,7 @@ export default function LeadsPage() {
         <div className={styles.heroNote}><CheckCircle size={19} weight="fill" aria-hidden /><span>14-day free trial available · AI calls in six Indian languages</span></div>
       </div>
       <div id="book" className={styles.form}>
-        <LeadCaptureForm idPrefix="voice-leads" initialGoal="cod" allowManualPlatform checkoutCallback />
+        <LeadCaptureForm idPrefix="voice-leads" initialGoal="cod" allowManualPlatform checkoutCallback bookCalendar />
         <LeadsTrialLink className={styles.trialAlt} />
       </div>
       <div className={styles.mobilePlatforms}><span>Works with</span><span className={styles.platformBadge}><ShopifyLogo size={18} /> Shopify</span><span className={styles.platformBadge}><WooCommerceLogo size={13} /><span className={styles.srOnly}>WooCommerce</span></span><span>AI calls in six Indian languages</span></div>
@@ -59,7 +59,7 @@ export default function LeadsPage() {
       <div className={offer.intro}>
         <p className={offer.eyebrow}>14-DAY FREE TRIAL</p>
         <h2 id="trial-offer-title">See what your store can recover.</h2>
-        <p className={offer.description}>Our team will call you to discuss your workflows and help you get started.</p>
+        <p className={offer.description}>Pick a time for a demo. We’ll walk through your workflows and help you get started.</p>
         <ul className={offer.benefits}>
           <li><CheckCircle size={19} weight="fill" aria-hidden /> Multilingual AI voice calling</li>
           <li><CheckCircle size={19} weight="fill" aria-hidden /> Order updates and notifications</li>
