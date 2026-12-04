@@ -183,6 +183,11 @@
 .catBody { padding: 20px 20px 24px; }
 .catBody h3 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; color: #0b1530; }
 .catBody p { margin: 8px 0 0; color: #55627a; font-size: 14.5px; line-height: 1.5; }
+.moreCats { margin-top: 28px; text-align: center; }
+.moreCats p { margin: 0 0 14px; color: #55627a; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.moreCats ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.moreCats li { padding: 8px 14px; border-radius: 999px; background: #f6f8fc; border: 1px solid #e3e9f4; color: #2a3956; font-size: 14px; font-weight: 600; }
+.moreCats li[data-more] { background: #e0eaff; border-color: #c9d9ff; color: #2456e6; font-weight: 700; }
 .centerCta { display: flex; justify-content: center; margin-top: 40px; }
 
 /* ───────── Trust bento ───────── */
@@ -266,6 +271,10 @@
   .stepCard h3 { grid-column: 2; font-size: 17px; }
   .stepCard p { grid-column: 2; margin-top: 4px; font-size: 14px; }
   .catGrid { gap: 12px; }
+  .moreCats { margin-top: 20px; }
+  .moreCats p { font-size: 13px; }
+  .moreCats ul { gap: 6px; }
+  .moreCats li { padding: 6px 11px; font-size: 12.5px; }
   .catBody { padding: 12px 12px 14px; }
   .catBody h3 { font-size: 15px; }
   .catBody p { display: none; }

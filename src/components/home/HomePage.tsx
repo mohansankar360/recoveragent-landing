@@ -390,6 +390,8 @@ const CATEGORIES = [
   { img: '/images/home/home.webp', title: 'Home & kitchen', text: 'Bulky, fragile parcels cost the most to bring back. Fix the address first.' },
 ];
 
+const MORE_CATEGORIES = ['Jewellery & accessories', 'Footwear', 'Health & wellness', 'Kids & toys', 'Food & gourmet', 'Home décor', 'Gifting', 'Pet care', 'Sports & fitness', 'Books & stationery'];
+
 function WhoItsFor() {
   return (
     <section className={s.who} aria-labelledby="who-title">
@@ -399,7 +401,7 @@ function WhoItsFor() {
             <p className={s.eyebrow}>Who it’s for</p>
             <h2 id="who-title">Built for brands that sell on cash on delivery.</h2>
           </div>
-          <p>Shopify and WooCommerce brands doing 500+ orders a month, across every category.</p>
+          <p>If you ship cash-on-delivery orders from Shopify or WooCommerce, it fits. Whatever you sell.</p>
         </Reveal>
         <div className={s.catGrid}>
           {CATEGORIES.map((cat, i) => (
@@ -409,6 +411,13 @@ function WhoItsFor() {
             </Reveal>
           ))}
         </div>
+        <Reveal className={s.moreCats}>
+          <p>Works the same for every COD category</p>
+          <ul>
+            {MORE_CATEGORIES.map((name) => <li key={name}>{name}</li>)}
+            <li data-more>+ anything you ship on COD</li>
+          </ul>
+        </Reveal>
       </div>
     </section>
   );
