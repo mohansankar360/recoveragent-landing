@@ -418,12 +418,12 @@ export function CallExperience({ defaultScenario = 'cod' }: { defaultScenario?: 
     <div className={styles.listenCard}>
       <div className={styles.listenCardTop}><span><i /> REAL RECORDING</span><span>{item.language}</span></div>
       <div className={styles.listenStory}><span className={styles.listenStoryIcon}><PhoneCall size={23} weight="duotone" aria-hidden="true" /></span><div><strong>{item.label}</strong><p>{item.context}</p></div></div>
-      <div className={styles.listenConversation} aria-live="polite">
-        {player.status === 'ended' ? <><span>THE OUTCOME</span><strong>{item.outcome}</strong><p>Saved to your dashboard</p></> : caption ? <><span className={styles.listenSpeaker}>{caption.speaker === 'agent' ? 'AI AGENT' : 'BUYER'}{caption.speaker === 'agent' && <span className={`${styles.speakingWave} ${playing ? styles.speakingWaveActive : ''}`} aria-hidden="true"><i /><i /><i /><i /></span>}</span><strong>{caption.text}</strong></> : <div key={scenario} className={styles.listenPreview}><span>BUYER {scenario !== 'ndr' && '· TRANSLATED FROM HINDI'}</span><strong>“{preview.text}”</strong><p>Hear how the AI responds →</p></div>}
-      </div>
       <div className={styles.listenControls}>
         <button type="button" className={styles.listenPlay} onClick={() => playing ? player.pause() : player.play()} aria-label={playing ? 'Pause sample' : player.status === 'ended' ? 'Replay sample' : 'Play sample'}>{playing ? <span className={styles.pauseBars}><i /><i /></span> : <Play size={20} weight="fill" aria-hidden="true" />}</button>
         <div className={styles.listenTimeline}><div className={styles.listenProgress} aria-hidden="true"><i style={{width: `${player.duration ? player.progress / player.duration * 100 : 0}%`}} /></div><div><span>{playing ? 'Playing' : player.status === 'paused' ? 'Paused' : player.status === 'ended' ? 'Call complete' : 'Play recording'}</span><span>{formatTime(player.progress)} / {player.duration ? formatTime(player.duration) : '—:—'}</span></div></div>
+      </div>
+      <div className={styles.listenConversation} aria-live="polite">
+        {player.status === 'ended' ? <><span>THE OUTCOME</span><strong>{item.outcome}</strong><p>Saved to your dashboard</p></> : caption ? <><span className={styles.listenSpeaker}>{caption.speaker === 'agent' ? 'AI AGENT' : 'BUYER'}{caption.speaker === 'agent' && <span className={`${styles.speakingWave} ${playing ? styles.speakingWaveActive : ''}`} aria-hidden="true"><i /><i /><i /><i /></span>}</span><strong>{caption.text}</strong></> : <div key={scenario} className={styles.listenPreview}><span>BUYER {scenario !== 'ndr' && '· TRANSLATED FROM HINDI'}</span><strong>“{preview.text}”</strong><p>Hear how the AI responds →</p></div>}
       </div>
       {player.error && <p className={styles.callError} role="alert">{player.error}</p>}
       <audio {...player.audioProps} />
