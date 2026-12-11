@@ -12,12 +12,16 @@ import {
   CheckCircle,
   ClockCountdown,
   Copy,
+  Globe,
   MapPinLine,
+  Package,
   PauseCircle,
   PhoneCall,
   PhoneSlash,
   Play,
+  Robot,
   ShieldCheck,
+  ShoppingBag,
   ShoppingCart,
   Storefront,
   Tag,
@@ -289,6 +293,98 @@ function ProductSection() {
   );
 }
 
+/* ───────── AI chat agent: WhatsApp + website chat ───────── */
+
+// Every claim here maps to shipped behaviour in wacrm (docs/ai-agent-launch.md).
+// Order lookup is WhatsApp-only: website visitors are unverified.
+const CHAT_OUTCOMES: Outcome[] = [
+  { icon: ShoppingBag, tone: 'ok', title: 'Sells from your catalog', text: 'Recommends products within the shopper’s budget, with a link to buy.' },
+  { icon: Package, tone: 'blue', title: 'Answers “where is my order?”', text: 'On WhatsApp, from the buyer’s own Shopify orders.' },
+  { icon: ChatCircleDots, tone: 'blue', title: 'Knows your policies', text: 'COD, shipping and returns in your words. Hindi, Tamil and Hinglish too.' },
+  { icon: UserSwitch, tone: 'warn', title: 'Hands off with a summary', text: 'Refunds, damaged parcels or upset buyers go to your team.' },
+];
+
+const CHAT_CHANNELS = [
+  { label: 'WhatsApp', icon: WhatsappLogo },
+  { label: 'Website chat', icon: Globe },
+];
+
+function AgentLine({ children }: { children: React.ReactNode }) {
+  return <p className={s.chatLine}><span className={s.chatCall} data-ai><Robot size={13} weight="fill" /></span><span>{children}</span></p>;
+}
+
+function ShopperLine({ children }: { children: React.ReactNode }) {
+  return <p className={s.chatLine} data-me><span>{children}</span></p>;
+}
+
+function ChatAgentSection() {
+  const [channel, setChannel] = useState(0);
+  return (
+    <section className={s.chatAgent} id="ai-chat" aria-labelledby="chat-agent-title">
+      <div className={s.wrap}>
+        <Reveal className={s.head}>
+          <p className={s.eyebrow}>Also on chat</p>
+          <h2 id="chat-agent-title">The same AI agent answers on WhatsApp and your website.</h2>
+          <p className={s.headSub}>Trained on your Shopify store, it replies to shoppers day and night and hands the chat to your team when a person should step in.</p>
+        </Reveal>
+
+        <Reveal className={s.agentCard}>
+          <div className={s.coreCopy}>
+            <span className={s.planPill} data-tone="green"><Robot size={14} weight="bold" aria-hidden /> New · AI chat agent</span>
+            <h3>Replies in seconds, not hours.</h3>
+            <p>Shoppers get an answer while they still want to buy. Your team only picks up the chats that need a person.</p>
+            <Outcomes items={CHAT_OUTCOMES} />
+            <a className={s.agentLink} href="/whatsapp">See the WhatsApp plan <ArrowRight size={14} weight="bold" aria-hidden /></a>
+          </div>
+
+          <div className={s.dash}>
+            <div className={s.dashTop}>
+              <div className={s.channelTabs} role="tablist" aria-label="Chat channel">
+                {CHAT_CHANNELS.map(({ label, icon: Icon }, i) => (
+                  <button key={label} type="button" role="tab" aria-selected={channel === i} onClick={() => setChannel(i)}>
+                    <Icon size={14} weight="bold" aria-hidden /> {label}
+                  </button>
+                ))}
+              </div>
+              <span className={s.dashLive}><Robot size={13} weight="fill" aria-hidden />Replying</span>
+            </div>
+
+            {channel === 0 ? (
+              <div className={s.chat} role="img" aria-label="Sample WhatsApp chat: the AI agent recommends two gifts under ₹1,000 and confirms COD is available">
+                <ShopperLine>Need an anniversary gift for my wife, under ₹1000</ShopperLine>
+                <AgentLine>Lovely! Something personalised with your photos, or a keepsake she can wear?</AgentLine>
+                <ShopperLine>Personalised please</ShopperLine>
+                <AgentLine>Here are two she’ll love, both under ₹1000:</AgentLine>
+                <div className={s.chatProducts}>
+                  {[['Photo standee', '₹690'], ['Engraved frame', '₹990']].map(([name, price]) => (
+                    <div key={name}><span aria-hidden><ShoppingBag size={18} weight="duotone" /></span><strong>{name}</strong><small>{price}</small><em>Buy now</em></div>
+                  ))}
+                </div>
+                <ShopperLine>COD available?</ShopperLine>
+                <AgentLine>Yes, COD is available on all orders.</AgentLine>
+              </div>
+            ) : (
+              <div className={s.chat} role="img" aria-label="Sample website chat: the AI agent confirms a size is in stock, then moves the chat to WhatsApp with the shopper's number">
+                <ShopperLine>Is this kurta available in M?</ShopperLine>
+                <AgentLine>Yes, M is in stock in both black and blue.</AgentLine>
+                <ShopperLine>Can we continue on WhatsApp?</ShopperLine>
+                <AgentLine>Sure, share your mobile number and we’ll message you there.</AgentLine>
+                <ShopperLine>98XXX XXX12</ShopperLine>
+                <span className={s.chatWa}><WhatsappLogo size={13} weight="fill" /> Chat moved to WhatsApp</span>
+              </div>
+            )}
+
+            <div className={s.dashFoot}>
+              <span><UserSwitch size={13} weight="fill" aria-hidden /> Your team can take over any chat</span>
+              <small>Sample chat</small>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 /* ───────── Onboarding: the 14-day trial, day by day ───────── */
 
 const ONBOARDING = [
@@ -487,6 +583,7 @@ export function HomePage() {
       <HomeHero />
       <IntegrationStrip />
       <ProductSection />
+      <ChatAgentSection />
       <Onboarding />
       <CaseStudySection />
       <CompareSection />

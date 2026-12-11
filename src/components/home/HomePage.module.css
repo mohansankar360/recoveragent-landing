@@ -151,6 +151,23 @@
 .compareFoot strong { color: #0b1530; }
 
 /* ───────── How it works ───────── */
+/* AI chat agent */
+.chatAgent { padding: 88px 0; background: linear-gradient(180deg, #fff 0%, #f1fbf5 100%); }
+.agentCard { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 48px; padding: 44px; border-radius: 32px; background: linear-gradient(150deg, #effcf4 0%, #d9f5e5 100%); border: 1px solid #c4ecd5; }
+.agentLink { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; color: #15803d; font-weight: 700; font-size: 15px; text-decoration: none; }
+.agentLink:hover { text-decoration: underline; }
+.agentLink:focus-visible { outline: 3px solid #5cd2ff; outline-offset: 3px; border-radius: 6px; }
+.channelTabs { display: inline-flex; gap: 4px; padding: 3px; border-radius: 11px; background: #eef2f8; }
+.channelTabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #55627a; font: 700 13px var(--font-geist), sans-serif; cursor: pointer; white-space: nowrap; }
+.channelTabs button[aria-selected="true"] { background: #fff; color: #0b1530; box-shadow: 0 3px 10px rgba(11, 21, 48, .1); }
+.channelTabs button:focus-visible { outline: 3px solid #5cd2ff; outline-offset: 2px; }
+.chatProducts { display: flex; gap: 8px; margin-left: 34px; }
+.chatProducts div { display: grid; gap: 2px; width: 128px; padding: 10px; border-radius: 12px; background: #fff; border: 1px solid #e3e9f4; }
+.chatProducts span { display: grid; place-items: center; height: 44px; margin-bottom: 6px; border-radius: 8px; background: linear-gradient(135deg, #dcfce7, #effcf4); color: #15803d; }
+.chatProducts strong { font-size: 12.5px; color: #0b1530; }
+.chatProducts small { font-size: 12px; color: #55627a; }
+.chatProducts em { margin-top: 6px; padding: 4px 0; border-radius: 6px; border: 1px solid #bbf0cf; color: #15803d; font-size: 11.5px; font-style: normal; font-weight: 700; text-align: center; }
+
 .how { padding: 88px 0; background: linear-gradient(180deg, #f4f7fd, #eaf1ff); }
 .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .steps::before { content: ""; position: absolute; top: 118px; left: 12%; right: 12%; border-top: 2px dashed #b6c8ee; }
@@ -228,7 +245,7 @@
   .catGrid { grid-template-columns: repeat(2, 1fr); }
   .steps { grid-template-columns: repeat(2, 1fr); }
   .steps::before { display: none; }
-  .core { grid-template-columns: 1fr; gap: 32px; }
+  .core, .agentCard { grid-template-columns: 1fr; gap: 32px; }
   .core:nth-child(2) .coreCopy { order: 0; }
   .heroChip { left: -12px; }
 }
@@ -248,8 +265,11 @@
   .textLink { justify-content: center; }
   .heroPlayer { padding: 22px 16px 30px; border-radius: 24px; }
   .heroChip { left: 12px; right: 12px; bottom: -24px; }
-  .product, .how, .who, .trust, .compare { padding: 70px 0; }
-  .core { padding: 22px 16px; border-radius: 24px; }
+  .product, .chatAgent, .how, .who, .trust, .compare { padding: 70px 0; }
+  .core, .agentCard { padding: 22px 16px; border-radius: 24px; }
+  .channelTabs button { padding: 0 10px; font-size: 12.5px; }
+  .agentCard .dashLive { display: none; }
+  .chatProducts div { width: 116px; }
   .dashRows li { grid-template-columns: 50px minmax(0, 1fr) auto; font-size: 12.5px; }
   .dashPlay { display: none; }
   .dashKpis b { font-size: 20px; }
@@ -285,7 +305,7 @@
   .panelTabs button[aria-selected="true"] { background: #fff; color: #0b1530; box-shadow: 0 4px 12px rgba(11, 21, 48, .1); }
   .panelTabs button:focus-visible { outline: 3px solid #5cd2ff; outline-offset: 2px; }
   .panels > [data-inactive] { display: none; }
-  .core { gap: 20px; }
+  .core, .agentCard { gap: 20px; }
   .coreCopy h3 { font-size: 26px; }
   .coreCopy > p { font-size: 15px; }
   .outcomes { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
