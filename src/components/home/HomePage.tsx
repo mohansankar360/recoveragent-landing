@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -334,7 +335,7 @@ function ChatAgentSection() {
             <h3>Replies in seconds, not hours.</h3>
             <p>Shoppers get an answer while they still want to buy. Your team only picks up the chats that need a person.</p>
             <Outcomes items={CHAT_OUTCOMES} />
-            <a className={s.agentLink} href="/ai-agent">See how the AI agent works <ArrowRight size={14} weight="bold" aria-hidden /></a>
+            <Link className={s.agentLink} href="/ai-agent">See how the AI agent works <ArrowRight size={14} weight="bold" aria-hidden /></Link>
           </div>
 
           <div className={s.dash}>
