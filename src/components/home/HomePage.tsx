@@ -300,7 +300,7 @@ function ProductSection() {
 const CHAT_OUTCOMES: Outcome[] = [
   { icon: ShoppingBag, tone: 'ok', title: 'Sells from your catalog', text: 'Recommends products within the shopper’s budget, with a link to buy.' },
   { icon: Package, tone: 'blue', title: 'Answers “where is my order?”', text: 'On WhatsApp, from the buyer’s own Shopify orders.' },
-  { icon: ChatCircleDots, tone: 'blue', title: 'Knows your policies', text: 'COD, shipping and returns in your words. Hindi, Tamil and Hinglish too.' },
+  { icon: ChatCircleDots, tone: 'blue', title: 'Knows your policies', text: 'COD, shipping and returns in your words, in the shopper’s own language.' },
   { icon: UserSwitch, tone: 'warn', title: 'Hands off with a summary', text: 'Refunds, damaged parcels or upset buyers go to your team.' },
 ];
 
@@ -330,7 +330,7 @@ function ChatAgentSection() {
 
         <Reveal className={s.agentCard}>
           <div className={s.coreCopy}>
-            <span className={s.planPill} data-tone="green"><Robot size={14} weight="bold" aria-hidden /> New · AI chat agent</span>
+            <span className={s.planPill} data-tone="green"><Robot size={14} weight="bold" aria-hidden /> AI chat agent</span>
             <h3>Replies in seconds, not hours.</h3>
             <p>Shoppers get an answer while they still want to buy. Your team only picks up the chats that need a person.</p>
             <Outcomes items={CHAT_OUTCOMES} />
@@ -364,13 +364,11 @@ function ChatAgentSection() {
                 <AgentLine>Yes, COD is available on all orders.</AgentLine>
               </div>
             ) : (
-              <div className={s.chat} role="img" aria-label="Sample website chat: the AI agent confirms a size is in stock, then moves the chat to WhatsApp with the shopper's number">
+              <div className={s.chat} role="img" aria-label="Sample website chat: the AI agent confirms a size is in stock, gives the return policy and points the shopper to Add to cart">
                 <ShopperLine>Is this kurta available in M?</ShopperLine>
                 <AgentLine>Yes, M is in stock in both black and blue.</AgentLine>
-                <ShopperLine>Can we continue on WhatsApp?</ShopperLine>
-                <AgentLine>Sure, share your mobile number and we’ll message you there.</AgentLine>
-                <ShopperLine>98XXX XXX12</ShopperLine>
-                <span className={s.chatWa}><WhatsappLogo size={13} weight="fill" /> Chat moved to WhatsApp</span>
+                <ShopperLine>What’s your return policy?</ShopperLine>
+                <AgentLine>You can return unused items within 7 days of delivery. Size M is already selected, so just tap Add to cart.</AgentLine>
               </div>
             )}
 
