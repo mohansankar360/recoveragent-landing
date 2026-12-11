@@ -334,7 +334,7 @@ function ChatAgentSection() {
             <h3>Replies in seconds, not hours.</h3>
             <p>Shoppers get an answer while they still want to buy. Your team only picks up the chats that need a person.</p>
             <Outcomes items={CHAT_OUTCOMES} />
-            <a className={s.agentLink} href="/whatsapp">See the WhatsApp plan <ArrowRight size={14} weight="bold" aria-hidden /></a>
+            <a className={s.agentLink} href="/ai-agent">See how the AI agent works <ArrowRight size={14} weight="bold" aria-hidden /></a>
           </div>
 
           <div className={s.dash}>
