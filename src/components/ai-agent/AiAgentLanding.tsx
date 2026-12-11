@@ -39,7 +39,9 @@ import {
 import { trackEvent } from "@/lib/analytics";
 import { DEMO_URL } from "@/lib/constants";
 
-const SIGNUP_URL = "https://dashboard.recoveragent.ai/signup";
+// ?product tells the shared signup page which product the visitor came for,
+// so it can show AI agent copy instead of the voice-call (RTO) panel.
+const SIGNUP_URL = "https://dashboard.recoveragent.ai/signup?product=ai-agent";
 import { generateMetaEventId } from "@/lib/meta-pixel";
 import { SiteFooter } from "@/components/landing/TrialHomepage";
 import base from "@/components/landing/TrialHomepage.module.css";
