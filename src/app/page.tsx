@@ -1,8 +1,8 @@
-import { LandingPage } from "@/components/landing/LandingPage";
+import { V2Landing } from "@/components/v2/V2Landing";
 import { homeMetadata } from "@/lib/site-metadata";
 
 export const metadata = homeMetadata;
 
 export default function Home() {
-  return <LandingPage variant="full" />;
+  return <V2Landing calm />;
 }

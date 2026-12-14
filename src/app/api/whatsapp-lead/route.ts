@@ -20,7 +20,11 @@ export async function POST(request: Request) {
   if (!webhook || (dashboard && (!companyId || !secret))) {
     return Response.json({ ok: false, error: "Onboarding requests are temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
+  // The AI agent page shares this form; tag its leads so sales can tell them apart.
+  const aiAgent = "form" in body && body.form === "ai-agent";
   const lead = buildWhatsAppLead(body);
+  if (aiAgent) lead.source = "recover-agent-ai-agent-landing";
+  const productLabel = aiAgent ? "AI Agent (WhatsApp + website chat) — ₹999/month" : "WhatsApp — ₹999/month";
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (secret) {
     if (dashboard) {
@@ -29,10 +33,10 @@ export async function POST(request: Request) {
       if (gateway) headers.Authorization = `Bearer ${gateway}`;
     } else headers.Authorization = `Bearer ${secret}`;
   }
-  const payload = dashboard ? buildDashboardLeadRequest(lead, companyId!) : { ...lead, product: "WhatsApp", plan: "WhatsApp — ₹999/month" };
+  const payload = dashboard ? buildDashboardLeadRequest(lead, companyId!) : { ...lead, product: aiAgent ? "AI Agent" : "WhatsApp", plan: productLabel };
   if (dashboard && "lead" in payload) {
-    payload.lead.contact.product = "WhatsApp — ₹999/month";
-    payload.lead.attribution.form = "whatsapp-onboarding";
+    payload.lead.contact.product = productLabel;
+    payload.lead.attribution.form = aiAgent ? "ai-agent-onboarding" : "whatsapp-onboarding";
   }
   try {
     const response = await fetch(webhook, { method: "POST", headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(10_000) });
@@ -50,7 +54,7 @@ export async function POST(request: Request) {
     clientIpAddress: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim(),
     clientUserAgent: request.headers.get("user-agent") ?? undefined,
     phone: lead.phone, email: lead.email, firstName: lead.name.split(/\s+/)[0],
-    customData: { content_name: "whatsapp_onboarding", value: 999, currency: "INR" },
+    customData: { content_name: aiAgent ? "ai_agent_onboarding" : "whatsapp_onboarding", value: 999, currency: "INR" },
   }).catch(() => undefined);
   return Response.json({ ok: true });
 }

@@ -22,6 +22,7 @@ import {
 } from "@/lib/demo-booking";
 import { clearSavedLeadDetails, readSavedLeadDetails, saveDemoBookingSession, saveLeadDetails } from '@/lib/demo-booking-session';
 import { getDisqualificationMessage, getStoreUrlValidationError, normalizeStoreUrl, parseIndianMobileInput, qualifiesForDemoCalendar } from '@/lib/demo-booking';
+import { detectStorePlatform } from "@/lib/detect-store-platform";
 import { suggestEmailCorrection } from "@/lib/email-suggestion";
 import { generateMetaEventId, getMetaBrowserIds } from "@/lib/meta-pixel";
 import { identifyClarityLead } from "@/lib/clarity";
@@ -163,14 +164,7 @@ export function LeadCaptureForm({ mode = "demo", idPrefix = "lead", initialGoal 
     setPlatformCheck("checking");
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch("https://huyoveugeexdhyqhawvq.supabase.co/functions/v1/detect-store-platform", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", apikey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1eW92ZXVnZWV4ZGh5cWhhd3ZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0NjUyMDMsImV4cCI6MjA4ODA0MTIwM30.NDbox6KeRJ9FG_TGc6f5yjolaqh51KClrXlP6afFByg", Authorization: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1eW92ZXVnZWV4ZGh5cWhhd3ZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0NjUyMDMsImV4cCI6MjA4ODA0MTIwM30.NDbox6KeRJ9FG_TGc6f5yjolaqh51KClrXlP6afFByg" },
-          body: JSON.stringify({ url: normalizeStoreUrl(url) }),
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error("Platform check failed");
-        const result = await response.json();
+        const result = await detectStorePlatform(url, controller.signal);
         if (controller.signal.aborted) return;
         if ((result.platform === "shopify" || result.platform === "woocommerce")) {
           setForm((prev) => ({ ...prev, storePlatform: result.platform }));

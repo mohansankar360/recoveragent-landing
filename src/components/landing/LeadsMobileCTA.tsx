@@ -5,7 +5,9 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { trackEvent } from "@/lib/analytics";
 import styles from "./LeadsMobileCTA.module.css";
 
-export function LeadsMobileCTA() {
+const SIGNUP_URL = "https://dashboard.recoveragent.ai/signup";
+
+export function LeadsMobileCTA({ split = false }: { split?: boolean }) {
   const [visible, setVisible] = useState(false);
   const [reviewsVisible, setReviewsVisible] = useState(false);
 
@@ -33,6 +35,15 @@ export function LeadsMobileCTA() {
   }, []);
 
   const show = visible && !reviewsVisible;
+
+  if (split) return <div className={`${styles.bar} ${styles.split}`} data-visible={show || undefined}>
+    <a href={SIGNUP_URL} className={styles.secondary} tabIndex={show ? 0 : -1} onClick={() => trackEvent("cta_clicked", { cta: "sign_up", source: "leads_mobile_sticky" })}>
+      Start free trial
+    </a>
+    <a href="#book" tabIndex={show ? 0 : -1} onClick={() => trackEvent("sticky_cta_clicked", { cta: "book_demo", source: "leads_mobile" })}>
+      Book a demo <ArrowRight size={17} aria-hidden />
+    </a>
+  </div>;
 
   return <div className={styles.bar} data-visible={show || undefined}>
     <a href="#book" tabIndex={show ? 0 : -1} onClick={() => trackEvent("sticky_cta_clicked", { source: "leads_mobile" })}>

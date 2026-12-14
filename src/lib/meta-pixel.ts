@@ -120,11 +120,13 @@ function getFbq(): MetaFbq | undefined {
 function demoLeadEvents(properties?: EventProperties): MetaEventMapping[] {
   const monthlyOrders =
     typeof properties?.monthly_orders === "string" ? properties.monthly_orders : undefined;
+  // The three-step form doesn't ask for order volume, so its Lead has no value,
+  // like the server event from /api/demo-lead/partial.
   const params = {
     content_name: "demo_booking",
-    value: metaLeadValue(monthlyOrders),
-    currency: "INR",
-    ...(monthlyOrders ? { monthly_orders: monthlyOrders } : {}),
+    ...(monthlyOrders
+      ? { value: metaLeadValue(monthlyOrders), currency: "INR", monthly_orders: monthlyOrders }
+      : {}),
   };
   const events: MetaEventMapping[] = [{ kind: "standard", name: "Lead", params }];
   if (properties?.qualifies === true) {
@@ -142,7 +144,16 @@ function mapAnalyticsEventToMeta(
   event: AnalyticsEvent,
   properties?: EventProperties
 ): MetaEventMapping | MetaEventMapping[] | null {
+  // Someone heading to sign-up. Buttons that only open the demo popup don't count.
+  const toSignUp = properties?.cta === "sign_up" || (properties?.cta === "start_trial" && properties?.product === "ai_agent");
+  if ((event === "cta_clicked" || event === "sticky_cta_clicked") && toSignUp) {
+    return { kind: "custom", name: "StartTrialClick", params: properties };
+  }
+
   switch (event) {
+    // Step 1 of the three-step form: we have their number, ready to retarget.
+    case "lead_form_step1_completed":
+      return { kind: "custom", name: "PhoneLead", params: { content_name: "demo_booking" } };
     case "demo_form_submitted":
       return demoLeadEvents(properties);
     case "demo_scheduled":
@@ -157,11 +168,17 @@ function mapAnalyticsEventToMeta(
         },
       };
     case "lead_form_submitted":
-      if (properties?.product === "whatsapp") {
+      // WhatsApp and AI agent onboarding post to /api/whatsapp-lead, which sends
+      // the same content_name and value.
+      if (properties?.product === "whatsapp" || properties?.product === "ai_agent") {
         return {
           kind: "standard",
           name: "Lead",
-          params: { content_name: "whatsapp_onboarding", value: 999, currency: "INR" },
+          params: {
+            content_name: properties.product === "whatsapp" ? "whatsapp_onboarding" : "ai_agent_onboarding",
+            value: 999,
+            currency: "INR",
+          },
         };
       }
       return demoLeadEvents(properties);

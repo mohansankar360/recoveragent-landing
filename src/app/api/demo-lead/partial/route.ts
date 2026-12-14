@@ -1,12 +1,14 @@
-import { buildPartialLeadPayload, isValidPartialLead, parseLeadEngagement } from "@/lib/demo-lead";
+import { buildPartialLeadPayload, isValidPartialLead, parseLeadEngagement, UNNAMED_LEAD } from "@/lib/demo-lead";
 import { buildDashboardPartialLeadRequest } from "@/lib/demo-crm";
 import { forwardLeadToCrm } from "@/lib/crm-forward";
+import { readMetaBrowserIds, sendMetaServerEvent } from "@/lib/meta-conversions-api";
 
 /**
  * Step 1 of the demo form (name, WhatsApp, store URL). Saved before the visitor sees
  * step 2 so a drop-off can still be followed up. The full submit to
  * /api/demo-lead later updates the same CRM contact, matched by phone.
- * No Meta Lead event fires here; that stays on the completed form.
+ * A Meta Lead is sent only for the last step of the three-step form, which adds a
+ * metaEventId to say the visitor has finished.
  */
 export async function POST(request: Request) {
   let body: unknown;
@@ -31,6 +33,21 @@ export async function POST(request: Request) {
   );
   if (!forwarded.ok) {
     return Response.json({ ok: false, error: forwarded.error }, { status: forwarded.status });
+  }
+
+  const { metaEventId } = body as { metaEventId?: unknown };
+  if (typeof metaEventId === "string" && metaEventId.trim() && payload.storeUrl && payload.name !== UNNAMED_LEAD) {
+    await sendMetaServerEvent({
+      eventName: "Lead",
+      eventId: metaEventId.trim().slice(0, 100),
+      eventSourceUrl: request.headers.get("referer") ?? undefined,
+      clientIpAddress: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim(),
+      clientUserAgent: request.headers.get("user-agent") ?? undefined,
+      phone: payload.phone,
+      firstName: payload.name.split(/\s+/)[0],
+      ...readMetaBrowserIds(request, body),
+      customData: { content_name: "demo_booking" },
+    });
   }
 
   return Response.json({

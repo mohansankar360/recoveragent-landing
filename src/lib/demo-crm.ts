@@ -26,6 +26,8 @@ export interface WebsitePartialLead {
   name: string;
   phone: string;
   storeUrl?: string;
+  storePlatform?: string;
+  product?: string;
   submittedAt: string;
   engagement?: LeadEngagement;
 }
@@ -109,6 +111,8 @@ export function buildDashboardPartialLeadRequest(payload: WebsitePartialLead, co
       contact: {
         whatsapp: payload.phone,
         ...(payload.storeUrl ? { store_url: payload.storeUrl } : {}),
+        ...(payload.storePlatform ? { store_platform: payload.storePlatform } : {}),
+        ...(payload.product ? { product: payload.product } : {}),
         form_status: FORM_STATUS_PARTIAL,
         ...engagementContact(engagement),
       },
