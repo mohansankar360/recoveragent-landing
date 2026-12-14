@@ -65,21 +65,27 @@ export interface PartialLeadPayload {
   name: string;
   phone: string;
   storeUrl?: string;
+  storePlatform?: string;
+  product?: string;
   submittedAt: string;
   engagement?: LeadEngagement;
 }
 
-type PartialLeadData = Pick<DemoFormData, "name" | "whatsapp"> & { storeUrl?: string };
+type PartialLeadData = Pick<DemoFormData, "whatsapp"> & { name?: string; storeUrl?: string; storePlatform?: string; product?: string };
 
-/** Step 1 of the demo form: name, WhatsApp and (from newer pages) the store URL. */
+/** Saved while the name is still unknown; the CRM replaces it once the real one arrives. */
+export const UNNAMED_LEAD = "Website visitor";
+
+/** A lead saved part-way: WhatsApp number, plus name and store URL once the visitor gives them. */
 export function isValidPartialLead(data: unknown): data is PartialLeadData {
   if (!data || typeof data !== "object") return false;
   const form = data as PartialLeadData;
   return (
-    typeof form.name === "string" &&
-    form.name.trim().length > 0 &&
+    (form.name === undefined || (typeof form.name === "string" && form.name.trim().length > 0)) &&
     typeof form.whatsapp === "string" &&
     /^[6-9]\d{9}$/.test(form.whatsapp.replace(/\D/g, "")) &&
+    (form.product === undefined || form.product === "ai-agent") &&
+    (form.storePlatform === undefined || form.storePlatform === "shopify" || form.storePlatform === "woocommerce") &&
     (form.storeUrl === undefined ||
       (typeof form.storeUrl === "string" && form.storeUrl.length <= 300 && isValidStoreUrl(form.storeUrl)))
   );
@@ -91,9 +97,11 @@ export function buildPartialLeadPayload(
 ): PartialLeadPayload {
   return {
     source: "recover-agent-landing",
-    name: data.name.trim().slice(0, 120),
+    name: data.name?.trim().slice(0, 120) || UNNAMED_LEAD,
     phone: normalizeWhatsAppNumber(data.whatsapp),
     ...(data.storeUrl ? { storeUrl: data.storeUrl.trim() } : {}),
+    ...(data.storePlatform ? { storePlatform: storePlatformLabel(data.storePlatform) } : {}),
+    ...(data.product === "ai-agent" ? { product: "AI agent" } : {}),
     submittedAt: new Date().toISOString(),
     ...(engagement ? { engagement } : {}),
   };

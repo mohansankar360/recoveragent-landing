@@ -56,7 +56,7 @@ import { CASE_STUDY, COST_PER_RTO, RTO_COST } from '@/lib/case-study';
 
 export type ScenarioKey = 'cod' | 'checkout' | 'ndr';
 
-const scenarios: Record<ScenarioKey, {
+export const scenarios: Record<ScenarioKey, {
   label: string;
   short: string;
   caller: string;
@@ -109,7 +109,7 @@ const scenarios: Record<ScenarioKey, {
 const scenarioKeys = Object.keys(scenarios) as ScenarioKey[];
 
 // Checkout and courier partners shown under the hero. Add the official logo file to set `src`; until then the name shows as text.
-const partnerLogos: Array<{ name: string; src?: string; width: number; height?: number }> = [
+export const partnerLogos: Array<{ name: string; src?: string; width: number; height?: number }> = [
   { name: 'GoKwik', src: '/logos/gokwik.png', width: 77 },
   { name: 'Fastrr', src: '/logos/fastrr.png', width: 64 },
   { name: 'Shiprocket', src: '/logos/shiprocket.png', width: 108 },
@@ -118,7 +118,7 @@ const partnerLogos: Array<{ name: string; src?: string; width: number; height?: 
 
 
 // Any section can open the trial sign-up dialog owned by TrialSiteFrame.
-const TrialContext = createContext<() => void>(() => {});
+export const TrialContext = createContext<() => void>(() => {});
 export const useTrial = () => useContext(TrialContext);
 
 function smoothScrollTo(id: string, block: ScrollLogicalPosition = 'start') {
@@ -196,7 +196,7 @@ function Header({ isHome, checkoutFirst = false }: { isHome: boolean; checkoutFi
 
 type CallStatus = 'ringing' | 'live' | 'paused' | 'ended';
 
-function useCallPlayer(scenario: ScenarioKey) {
+export function useCallPlayer(scenario: ScenarioKey) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [status, setStatus] = useState<CallStatus>('ringing');
   const [progress, setProgress] = useState(0);
@@ -248,7 +248,7 @@ function useCallPlayer(scenario: ScenarioKey) {
   return { status, progress, duration, error, play, pause, hangUp, audioProps };
 }
 
-const formatTime = (value: number) => `${Math.floor(value / 60)}:${Math.floor(value % 60).toString().padStart(2, '0')}`;
+export const formatTime = (value: number) => `${Math.floor(value / 60)}:${Math.floor(value % 60).toString().padStart(2, '0')}`;
 
 function Waveform({ active }: { active: boolean }) {
   return <div className={`${styles.waveform} ${active ? styles.waveformActive : ''}`} aria-hidden="true">
@@ -492,7 +492,7 @@ export function IntegrationStrip() {
 
 /* ───────────────────────── Proof band ───────────────────────── */
 
-function useCountUp(target: number, start: boolean, durationMs = 1400) {
+export function useCountUp(target: number, start: boolean, durationMs = 1400) {
   const [value, setValue] = useState(0);
   useEffect(() => {
     if (!start) return;
@@ -950,7 +950,7 @@ function Slider({ label, value, min, max, step, onChange, format }: { label: str
   </label>;
 }
 
-const COST_FIELDS = [
+export const COST_FIELDS = [
   { key: 'forward', label: 'Outbound shipping' },
   { key: 'return', label: 'Return shipping' },
   { key: 'packaging', label: 'Lost packaging' },
@@ -1124,7 +1124,7 @@ export function QuotesSection() {
 
 /* ───────────────────────── Pricing ───────────────────────── */
 
-export function PricingSection({ checkoutFirst = false }: { checkoutFirst?: boolean }) {
+export function PricingSection({ checkoutFirst = false, withTrial = false, freeClass }: { checkoutFirst?: boolean; withTrial?: boolean; freeClass?: string }) {
   const onTrial = useTrial();
   const ref = useRef<HTMLElement>(null);
   const workflowHelpRef = useRef<HTMLSpanElement>(null);
@@ -1143,7 +1143,7 @@ export function PricingSection({ checkoutFirst = false }: { checkoutFirst?: bool
   return <section ref={ref} className={styles.pricingSection} id="pricing" aria-labelledby="pricing-title">
     <div className={styles.sectionHead}>
       <p className={styles.eyebrow}>Pricing</p>
-      <h2 id="pricing-title">Every plan starts with 14 days free.</h2>
+      <h2 id="pricing-title">Every plan starts with <span className={freeClass}>14 days free</span>.</h2>
       <p>Priced per workflow <span ref={workflowHelpRef} className={styles.workflowHelp}>
         <button type="button" className={styles.workflowHelpButton} aria-label="How workflow cases are counted" aria-expanded={workflowHelpOpen} aria-describedby="workflow-help" onClick={() => setWorkflowHelpOpen((open) => !open)}>?</button>
         <span id="workflow-help" role="tooltip" className={`${styles.workflowTooltip} ${workflowHelpOpen ? styles.workflowTooltipOpen : ''}`}>500 COD cases + 500 abandoned checkouts + 200 NDR cases = 1,200 workflow cases.</span>
@@ -1164,7 +1164,10 @@ export function PricingSection({ checkoutFirst = false }: { checkoutFirst?: bool
             </li>;
           })}
         </ul>
-        {checkoutFirst ? <a href={SIGNUP_URL} className={tier.recommended ? styles.trialButton : styles.outlineButton} onClick={() => trackEvent('cta_clicked', { cta: 'sign_up', source: 'checkout_pricing', tier: tier.id })}>Start free trial<ArrowRight size={16} aria-hidden="true" /></a> : <button type="button" className={tier.recommended ? styles.trialButton : styles.outlineButton} onClick={() => { trackEvent('cta_clicked', { cta: 'book_demo', source: 'pricing', tier: tier.id }); onTrial(); }}>Book a demo<ArrowRight size={16} aria-hidden="true" /></button>}
+        {withTrial ? <>
+          <a href={SIGNUP_URL} className={styles.trialButton} onClick={() => trackEvent('cta_clicked', { cta: 'sign_up', source: 'pricing', tier: tier.id })}>Start free trial<ArrowRight size={16} aria-hidden="true" /></a>
+          <button type="button" className={styles.outlineButton} style={{ marginTop: 10 }} onClick={() => { trackEvent('cta_clicked', { cta: 'book_demo', source: 'pricing', tier: tier.id }); onTrial(); }}>Book a demo</button>
+        </> : checkoutFirst ? <a href={SIGNUP_URL} className={tier.recommended ? styles.trialButton : styles.outlineButton} onClick={() => trackEvent('cta_clicked', { cta: 'sign_up', source: 'checkout_pricing', tier: tier.id })}>Start free trial<ArrowRight size={16} aria-hidden="true" /></a> : <button type="button" className={tier.recommended ? styles.trialButton : styles.outlineButton} onClick={() => { trackEvent('cta_clicked', { cta: 'book_demo', source: 'pricing', tier: tier.id }); onTrial(); }}>Book a demo<ArrowRight size={16} aria-hidden="true" /></button>}
       </article>)}
     </div>
     <p className={styles.pricingSwipe} aria-hidden="true">Swipe to see all plans →</p>
@@ -1178,14 +1181,14 @@ export function PricingSection({ checkoutFirst = false }: { checkoutFirst?: bool
 
 /* ───────────────────────── FAQ ───────────────────────── */
 
-const trialFaqs = [
+export const trialFaqs = [
   { q: 'What do I get in the 14-day free trial?', a: 'AI calls on your real COD orders, WhatsApp follow-up and the full dashboard, set up with your team on a short call. You see confirmed, cancelled and unreachable orders from your own store, with zero setup fee.' },
   { q: 'What happens after 14 days?', a: 'We review your trial results with you. If the numbers work, you choose a plan and continue. There is no annual lock-in.' },
   { q: 'Who can start a trial?', a: 'Any store can sign up and see the dashboard. Book your onboarding call from there, and we connect your store and WhatsApp with you.' },
 ];
 
 // Answers confirmed against the product; they replace the generic shared versions on this page.
-const faqOverrides: Record<string, string> = {
+export const faqOverrides: Record<string, string> = {
   'Can it speak Indian languages?': 'Yes. Calls run in English, Hindi, Tamil, Telugu, Kannada and Malayalam. The language and voice are set up for your store during onboarding.',
   'Does Recover Agent work with Shopify and WooCommerce?': 'Yes. Shopify connects in one click and WooCommerce is supported too. Abandoned checkouts can also come from GoKwik and Fastrr. For failed deliveries we work with Shiprocket and Delhivery.',
   'What happens when a call is unanswered?': 'For COD and failed deliveries the call is retried up to 3 times at the gaps you choose, and a WhatsApp follow-up can go out in between. If the buyer is still unreachable, the order is marked for your team. Your team always controls what ships.',
@@ -1229,7 +1232,7 @@ export function FinalSection({ checkoutFirst = false }: { checkoutFirst?: boolea
 
 /* ───────────────────────── Trial dialog ───────────────────────── */
 
-function TrialDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function TrialDialog({ open, onClose, eyebrow = '14-day free trial', title = 'See how it works for your store.', firstPoint = 'Live demo with our team' }: { open: boolean; onClose: () => void; eyebrow?: string; title?: string; firstPoint?: string }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
@@ -1255,10 +1258,10 @@ function TrialDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
     <motion.div ref={dialogRef} className={styles.dialogShell} initial={reduceMotion ? false : { opacity: 0, y: 20, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}>
       <button ref={closeRef} type="button" className={styles.dialogClose} onClick={onClose} aria-label="Close"><X size={21} /></button>
       <div className={styles.dialogIntro}>
-        <p className={styles.eyebrowLight}>14-day free trial</p>
-        <h2 id="trial-dialog-title">See how it works for your store.</h2>
+        <p className={styles.eyebrowLight}>{eyebrow}</p>
+        <h2 id="trial-dialog-title">{title}</h2>
         <ul>
-          <li><ClockCountdown size={17} aria-hidden="true" />Live demo with our team</li>
+          <li><ClockCountdown size={17} aria-hidden="true" />{firstPoint}</li>
           <li><PhoneCall size={17} aria-hidden="true" />See AI calls and WhatsApp follow-ups</li>
           <li><ChartLineUp size={17} aria-hidden="true" />Explore a 14-day free trial after your demo</li>
         </ul>
@@ -1270,7 +1273,7 @@ function TrialDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
 
 /* ───────────────────────── Site footer ───────────────────────── */
 
-const footerColumns = [
+export const footerColumns = [
   { title: 'Product', links: [['How it works', '/how-it-works'], ['Hear a call', '/hear-a-call'], ['Control room', '/control-room'], ['Voice + WhatsApp', '/why-calling'], ['WhatsApp Agent', '/whatsapp'], ['AI Agent', '/ai-agent']] },
   { title: 'Use cases', links: [['COD verification', '/cod-verification'], ['Abandoned checkout recovery', '/abandoned-checkout-recovery'], ['NDR recovery', '/ndr-recovery'], ['Where brands leak', '/where-you-leak']] },
   { title: 'Plan', links: [['Pricing', '/plans'], ['RTO calculator', '/loss-calculator'], ['Free trial', '/book-demo'], ['Onboarding', '/go-live'], ['FAQ', '/faq']] },

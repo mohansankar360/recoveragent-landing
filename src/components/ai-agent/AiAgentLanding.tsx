@@ -56,7 +56,7 @@ import { ShopifyLogo } from "./ShopifyLogo";
 type Line = { from: "buyer" | "agent"; text: string; link?: string; products?: Array<[string, string]> };
 
 // Hero: the agent selling.
-const GIFT_CHAT: Line[] = [
+export const GIFT_CHAT: Line[] = [
   { from: "buyer", text: "Personalised anniversary gift for my wife, under ₹1000?" },
   { from: "agent", text: "Lovely! Here are two she’ll love, both under ₹1000 👇", products: [["Photo standee", "₹690"], ["Engraved frame", "₹990"]] },
   { from: "buyer", text: "Is COD available?" },
@@ -64,14 +64,14 @@ const GIFT_CHAT: Line[] = [
 ];
 
 // Channels section: the agent after the sale, including a handoff it must not do itself.
-const ORDER_CHAT: Line[] = [
+export const ORDER_CHAT: Line[] = [
   { from: "buyer", text: "Hi, where is my order?" },
   { from: "agent", text: "Your order #1042 shipped yesterday. Track it here:", link: "everydaystore.in/track/1042" },
   { from: "buyer", text: "Can I change the delivery address?" },
   { from: "agent", text: "I’ve passed this to our team with your order details. Someone will reply here shortly." },
 ];
 
-const WEBSITE_CHAT: Line[] = [
+export const WEBSITE_CHAT: Line[] = [
   { from: "buyer", text: "Is this kurta available in M?" },
   { from: "agent", text: "Yes, M is in stock in both black and blue." },
   { from: "buyer", text: "What’s your return policy?" },
@@ -80,7 +80,7 @@ const WEBSITE_CHAT: Line[] = [
 
 type Chip = [typeof Package, string];
 
-const channels = [
+export const channels = [
   {
     id: "whatsapp", icon: WhatsappLogo, tab: "WhatsApp", title: "On WhatsApp", lead: "When shoppers message your number.",
     points: [[Package, "Order tracking"], [ShoppingBag, "Product carousel"], [CurrencyInr, "COD & returns"], [UserSwitch, "Hands off refunds"]] as Chip[],
@@ -92,7 +92,7 @@ const channels = [
 ];
 
 // One card per moment in the shopper's journey, in order. Titles stay plain on purpose.
-const journey = [
+export const journey = [
   { icon: ChatCircleDots, quote: "Is this available in M?", title: "Answers every question", text: "Size, stock, COD and returns, in their language." },
   { icon: ShoppingBag, quote: "Gifts under ₹1000?", title: "Nudges them to buy", text: "Picks products and shares checkout links." },
   { icon: Package, quote: "Where is my order?", title: "Tracks their order", text: "Status and tracking on WhatsApp, instantly." },
@@ -100,20 +100,20 @@ const journey = [
 ];
 
 // In the order a shopper meets them: checkout first, then the order, then delivery.
-const flows = [
+export const flows = [
   { icon: ShoppingCartSimple, title: "Abandoned checkout", text: "A reminder with their cart link. The agent answers what stopped them." },
   { icon: Receipt, title: "Order notifications", text: "Order details on WhatsApp the moment they buy." },
   { icon: Truck, title: "Shipment updates", text: "A message when it ships, with the tracking link." },
 ];
 
-const RECOVERY_CHAT: Line[] = [
+export const RECOVERY_CHAT: Line[] = [
   { from: "buyer", text: "Is COD available? Can I return it if it doesn’t fit?" },
   { from: "agent", text: "Yes to both. COD is available, and unused items can be returned within 7 days of delivery. Tap “Complete order” above to finish." },
   { from: "buyer", text: "Done, ordered! 🙌" },
 ];
 
 // The abandoned-checkout story at a glance. Times match the sample chat beside it.
-const RECOVERY_STEPS = [
+export const RECOVERY_STEPS = [
   ["11:40", ShoppingCartSimple, "Leaves at checkout"],
   ["11:41", PaperPlaneTilt, "Gets your reminder"],
   ["11:42", ChatCircleDots, "Asks about COD"],
@@ -121,14 +121,14 @@ const RECOVERY_STEPS = [
   ["11:44", Check, "Order placed"],
 ] as const;
 
-const inbox = [
+export const inbox = [
   { name: "Riya", text: "Thanks! Ordered the M in blue.", tag: "AI replied", tone: "ai" },
   { name: "Arjun", text: "Can I change the delivery address?", tag: "Needs you", tone: "you" },
   { name: "Meera", text: "Is COD available on gift sets?", tag: "AI replied", tone: "ai" },
 ] as const;
 
 // "never" rules first, then the one thing it always does.
-const guardrails = [
+export const guardrails = [
   { never: true, text: "Promises refunds or cancellations" },
   { never: true, text: "Makes up prices, stock or dates" },
   { never: true, text: "Falls for prompt tricks" },
@@ -136,14 +136,14 @@ const guardrails = [
   { never: false, text: "Steps back when your team joins" },
 ];
 
-const steps = [
+export const steps = [
   { day: "Step 1", title: <>Connect <ShopifyLogo /></> as ReactNode, text: "Catalog, orders and policies sync in.", icon: Storefront },
   { day: "Step 2", title: "Train it", text: "Add FAQs. Test in the Playground.", icon: Robot },
   { day: "Step 3", title: "Add website chat", text: "Paste one snippet in your theme.", icon: Globe },
   { day: "Step 4", title: "Go live", text: "Switch on auto-replies.", icon: CheckCircle },
 ];
 
-const included: ReactNode[] = [
+export const included: ReactNode[] = [
   "AI agent on WhatsApp and your Shopify store",
   "Order, shipment and abandoned-checkout flows",
   "Broadcasts to your Shopify customers",
@@ -151,7 +151,7 @@ const included: ReactNode[] = [
   "Playground to test before going live",
 ];
 
-const faqs = [
+export const faqs = [
   ["Does it only work with Shopify?", "Yes. The agent is trained on your Shopify catalog, orders and policies, so you need a Shopify store to use it."],
   ["Where does it get its answers?", "From your synced Shopify catalog, the store policies you import and the FAQs and instructions you add. If the answer isn’t there, it hands the chat to your team instead of guessing."],
   ["Can I test it before customers see it?", "Yes. Ask it real questions in the Playground first. Auto-replies only start once you finish the go-live checklist and switch them on."],
@@ -169,11 +169,11 @@ const navLinks = [["#channels", "WhatsApp + website"], ["#features", "What it do
    The site loads the real chat widget (layout.tsx). It mounts as #chat-widget-root
    with an open shadow root; clicking its launcher opens the same agent this page sells. */
 
-function liveChatLauncher() {
+export function liveChatLauncher() {
   return document.getElementById("chat-widget-root")?.shadowRoot?.querySelector<HTMLButtonElement>("button.launcher") ?? null;
 }
 
-function useLiveChat() {
+export function useLiveChat() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let tries = 0;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AiAgentLanding } from "@/components/ai-agent/AiAgentLanding";
+import { V2AgentLanding } from "@/components/v2/V2AgentLanding";
 
 const title = "AI Agent for Shopify Brands on WhatsApp and Website Chat | Recover Agent";
 const description = "An AI agent trained on your Shopify store. It recommends products, answers policy and order questions on WhatsApp and your website, and hands the chat to your team when it should. 14 days free.";
@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function AiAgentPage() {
-  return <AiAgentLanding />;
+  return <V2AgentLanding calm />;
 }

@@ -91,11 +91,8 @@ function HomeHero() {
       <div className={s.heroInner}>
         <div className={s.heroCopy}>
           <p className={s.heroBadge}><span className={s.dot} />For Indian D2C brands selling on COD</p>
-          <h1>Stop shipping orders <span>that come back.</span></h1>
-          <p className={s.heroLead}>
-            RecoverAgent calls every COD buyer before you dispatch. It confirms the order, fixes the address and flags the
-            ones nobody wants, in Hindi, English and 4 more Indian languages.
-          </p>
+          <h1>Increase delivered revenue <span>for your Shopify brand</span></h1>
+          <p className={s.heroLead}>Our AI voice agent confirms COD orders and recovers abandoned checkouts, in 6 languages. Our WhatsApp agent follows up and answers questions, so fewer parcels come back.</p>
           <p className={s.heroProof}>
             Average RTO <strong>32% → 17%</strong> across 100+ brands
             <a href="#case-study">See the data <ArrowRight size={13} weight="bold" aria-hidden /></a>
@@ -125,30 +122,30 @@ function HomeHero() {
 
 /* ───────── Product: COD core + two add-on workflows ───────── */
 
-type Outcome = { icon: React.ElementType; tone: string; title: string; text: string };
+export type Outcome = { icon: React.ElementType; tone: string; title: string; text: string };
 
-const COD_OUTCOMES: Outcome[] = [
+export const COD_OUTCOMES: Outcome[] = [
   { icon: CheckCircle, tone: 'ok', title: 'Confirmed', text: 'Tagged verified. You ship it.' },
   { icon: X, tone: 'bad', title: 'Cancelled', text: 'Held before a courier ever picks it up.' },
   { icon: MapPinLine, tone: 'blue', title: 'Wrong address', text: 'Corrected on the call and saved to the order.' },
   { icon: PhoneSlash, tone: 'warn', title: 'Unreachable', text: 'Retried up to 3 times, then flagged for your team.' },
 ];
 
-const CHECKOUT_OUTCOMES: Outcome[] = [
+export const CHECKOUT_OUTCOMES: Outcome[] = [
   { icon: CheckCircle, tone: 'ok', title: 'Order placed on the call', text: 'Recovered and tagged Cart-Recovered in Shopify.' },
   { icon: ChatCircleDots, tone: 'blue', title: 'Doubt cleared', text: 'Size, delivery date or COD questions answered live.' },
   { icon: WhatsappLogo, tone: 'ok', title: 'Payment link on WhatsApp', text: 'Sent the moment the shopper says yes.' },
   { icon: X, tone: 'warn', title: 'Not interested', text: 'Marked on the cart, so your team stops chasing it.' },
 ];
 
-const NDR_OUTCOMES: Outcome[] = [
+export const NDR_OUTCOMES: Outcome[] = [
   { icon: CalendarCheck, tone: 'ok', title: 'Re-attempt booked', text: 'New delivery day confirmed with the buyer.' },
   { icon: MapPinLine, tone: 'blue', title: 'Address or landmark fixed', text: 'Updated before the next attempt goes out.' },
   { icon: X, tone: 'bad', title: 'Buyer cancels', text: 'Known early, so you stop paying for more attempts.' },
   { icon: PhoneSlash, tone: 'warn', title: 'Unreachable', text: 'Retried, then flagged for your team.' },
 ];
 
-const COD_ROWS = [
+export const COD_ROWS = [
   { id: '#1042', name: 'Priya S. · ₹1,299', status: 'Verified', tone: 'ok', play: true },
   { id: '#1043', name: 'Rahul K. · ₹2,450', status: 'RTO-Hold', tone: 'bad', play: true },
   { id: '#1044', name: 'Anita M. · ₹899', status: 'Address fixed', tone: 'blue', play: true },
@@ -298,7 +295,7 @@ function ProductSection() {
 
 // Every claim here maps to shipped behaviour in wacrm (docs/ai-agent-launch.md).
 // Order lookup is WhatsApp-only: website visitors are unverified.
-const CHAT_OUTCOMES: Outcome[] = [
+export const CHAT_OUTCOMES: Outcome[] = [
   { icon: ShoppingBag, tone: 'ok', title: 'Sells from your catalog', text: 'Recommends products within the shopper’s budget, with a link to buy.' },
   { icon: Package, tone: 'blue', title: 'Answers “where is my order?”', text: 'On WhatsApp, from the buyer’s own Shopify orders.' },
   { icon: ChatCircleDots, tone: 'blue', title: 'Knows your policies', text: 'COD, shipping and returns in your words, in the shopper’s own language.' },
@@ -386,14 +383,14 @@ function ChatAgentSection() {
 
 /* ───────── Onboarding: the 14-day trial, day by day ───────── */
 
-const ONBOARDING = [
+export const ONBOARDING = [
   { day: 'Day 1', img: '/images/home/step-order.webp', title: 'Onboarding', text: 'We connect your Shopify or WooCommerce store and set languages, calling hours and your rules with you.' },
   { day: 'Day 3', img: '/images/home/step-call.webp', title: 'Go live', text: 'The AI starts calling your real COD orders. Every outcome shows up in your dashboard.' },
   { day: 'Day 7', img: '/images/home/step-understand.webp', title: 'Tuned and in full swing', text: 'We tune the script and call timing from your first week of calls. Every order is covered.' },
   { day: 'Day 14', img: '/images/home/step-update.webp', title: 'See your actual results', text: 'Your RTO and order conversion, measured on your own store. Then you decide.' },
 ];
 
-function Onboarding() {
+export function Onboarding() {
   return (
     <section className={s.how} id="how" aria-labelledby="how-title">
       <div className={s.wrap}>
@@ -431,8 +428,8 @@ function Onboarding() {
 
 /* ───────── Why a call ───────── */
 
-const COMPARE_COLS = ['RTO risk scores', 'WhatsApp / SMS confirmation', 'In-house calling team', 'RecoverAgent'];
-const COMPARE_ROWS: { label: string; cells: [string, string, string, string] }[] = [
+export const COMPARE_COLS = ['RTO risk scores', 'WhatsApp / SMS confirmation', 'In-house calling team', 'RecoverAgent'];
+export const COMPARE_ROWS: { label: string; cells: [string, string, string, string] }[] = [
   { label: 'How it decides', cells: ['Predicts risk from past data. Never asks the buyer.', 'Asks for a reply. Many buyers never answer.', 'Asks the buyer, when someone has time.', 'Asks every buyer on a real call.'] },
   { label: 'Wrong address', cells: ['Can’t fix it', 'Rarely fixed over text', 'Fixed, if they get through', 'Fixed on the call and saved to the order'] },
   { label: 'Reach', cells: ['No contact with the buyer', 'Only buyers who read and reply', 'Office hours, one call at a time', 'Every COD order, 6 languages, up to 3 retries'] },
@@ -440,7 +437,7 @@ const COMPARE_ROWS: { label: string; cells: [string, string, string, string] }[]
   { label: 'Proof', cells: ['A score', 'A read receipt', 'A note in a sheet', 'Call recording and a Shopify tag'] },
 ];
 
-function CompareSection() {
+export function CompareSection() {
   return (
     <section className={s.compare} id="compare" aria-labelledby="compare-title">
       <div className={s.wrap}>
@@ -478,14 +475,14 @@ function CompareSection() {
 
 /* ───────── Who it is for ───────── */
 
-const CATEGORIES = [
+export const CATEGORIES = [
   { img: '/images/home/fashion.webp', title: 'Fashion & apparel', text: 'Size doubts and impulse COD orders. Confirm intent before the parcel leaves.' },
   { img: '/images/home/beauty.webp', title: 'Beauty & personal care', text: 'Small parcels, lots of fake and duplicate orders. Catch them on the call.' },
   { img: '/images/home/electronics.webp', title: 'Electronics & gadgets', text: 'High order values make every return expensive. Hold the risky ones.' },
   { img: '/images/home/home.webp', title: 'Home & kitchen', text: 'Bulky, fragile parcels cost the most to bring back. Fix the address first.' },
 ];
 
-const MORE_CATEGORIES = ['Jewellery & accessories', 'Footwear', 'Health & wellness', 'Kids & toys', 'Food & gourmet', 'Home décor', 'Gifting', 'Pet care', 'Sports & fitness', 'Books & stationery'];
+export const MORE_CATEGORIES = ['Jewellery & accessories', 'Footwear', 'Health & wellness', 'Kids & toys', 'Food & gourmet', 'Home décor', 'Gifting', 'Pet care', 'Sports & fitness', 'Books & stationery'];
 
 function WhoItsFor() {
   return (
@@ -520,7 +517,7 @@ function WhoItsFor() {
 
 /* ───────── Trust ───────── */
 
-const HELLOS = [
+export const HELLOS = [
   { word: 'Hello', lang: 'English', tone: 'blue' },
   { word: 'नमस्ते', lang: 'Hindi', tone: 'amber' },
   { word: 'வணக்கம்', lang: 'Tamil', tone: 'green' },
@@ -529,7 +526,7 @@ const HELLOS = [
   { word: 'നമസ്കാരം', lang: 'Malayalam', tone: 'cyan' },
 ];
 
-function TrustSection() {
+export function TrustSection({ languagesOnly = false }: { languagesOnly?: boolean }) {
   return (
     <section className={s.trust} id="safety" aria-labelledby="trust-title">
       <div className={s.wrap}>
@@ -537,7 +534,7 @@ function TrustSection() {
           <p className={s.eyebrow}>Safe for your brand</p>
           <h2 id="trust-title">Built so your ops team can trust it.</h2>
         </Reveal>
-        <div className={s.bento}>
+        <div className={s.bento} style={languagesOnly ? { gridTemplateColumns: 'minmax(0, 1fr)', maxWidth: 760, margin: '0 auto' } : undefined}>
           <Reveal className={`${s.tile} ${s.tileLang}`}>
             <span className={s.tileIcon}><Translate size={22} weight="duotone" aria-hidden /></span>
             <h3>Calls in 6 languages</h3>
@@ -546,6 +543,7 @@ function TrustSection() {
               {HELLOS.map((h) => <li key={h.lang} data-tone={h.tone}><span lang={h.lang === 'English' ? 'en' : undefined}>{h.word}</span><small>{h.lang}</small></li>)}
             </ul>
           </Reveal>
+          {!languagesOnly && <>
           <Reveal delay={0.05} className={s.tile}>
             <span className={s.tileIcon}><ShieldCheck size={22} weight="duotone" aria-hidden /></span>
             <h3>Verified means a clear yes</h3>
@@ -570,6 +568,7 @@ function TrustSection() {
             <p>Anything the AI shouldn’t handle goes to your team with full context.</p>
             <div className={s.miniTags}><span data-blue>Escalated to ops</span></div>
           </Reveal>
+          </>}
         </div>
       </div>
     </section>
