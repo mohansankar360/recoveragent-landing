@@ -125,7 +125,16 @@ function mapAnalyticsEventToMeta(
     };
   }
 
+  // Someone heading to sign-up. Buttons that only open the demo popup don't count.
+  const toSignUp = properties?.cta === "sign_up" || (properties?.cta === "start_trial" && properties?.product === "ai_agent");
+  if ((event === "cta_clicked" || event === "sticky_cta_clicked") && toSignUp) {
+    return { kind: "custom", name: "StartTrialClick", params: properties };
+  }
+
   switch (event) {
+    // Step 1 of the three-step form: we have their number, ready to retarget.
+    case "lead_form_step1_completed":
+      return { kind: "custom", name: "PhoneLead", params: { content_name: "demo_booking" } };
     case "demo_form_submitted":
       return {
         kind: "standard",

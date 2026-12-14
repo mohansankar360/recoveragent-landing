@@ -7,10 +7,11 @@ import { trackEvent } from '@/lib/analytics';
 import { getStoreUrlValidationError, normalizeStoreUrl, parseIndianMobileInput } from '@/lib/demo-booking';
 import { saveLeadDetails } from '@/lib/demo-booking-session';
 import { detectStorePlatform } from '@/lib/detect-store-platform';
+import { generateMetaEventId, getMetaBrowserIds } from '@/lib/meta-pixel';
 import { getEngagementSnapshot } from '@/lib/visitor-engagement';
 import s from './V2Landing.module.css';
 
-type Lead = { whatsapp: string; name?: string; storeUrl?: string; storePlatform?: string; product?: 'ai-agent' };
+type Lead = { whatsapp: string; name?: string; storeUrl?: string; storePlatform?: string; product?: 'ai-agent'; metaEventId?: string; fbc?: string; fbp?: string };
 
 const STEPS = [
   { title: 'Get a free 1:1 demo', hint: 'Start with your WhatsApp number.', label: 'WhatsApp number', placeholder: '98765 43210' },
@@ -52,6 +53,9 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const started = useRef(false);
+  // Each conversion event is sent once, however often someone goes back and forth.
+  const phoneSent = useRef(false);
+  const leadSent = useRef(false);
   const moved = useRef(false);
   // A store we couldn't verify: a second press sends it anyway, so the lead isn't lost.
   const unverified = useRef('');
@@ -81,7 +85,7 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
     if (step === 0) {
       if (!/^[6-9]\d{9}$/.test(phone)) { setError('Enter a valid 10-digit mobile number.'); return; }
       void save({ whatsapp: phone });
-      trackEvent('lead_form_step1_completed', { source });
+      if (!phoneSent.current) { phoneSent.current = true; trackEvent('lead_form_step1_completed', { source }); }
       go(1);
       return;
     }
@@ -109,9 +113,12 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
       return;
     }
     saveLeadDetails({ name: cleanName, whatsapp: phone, storeUrl });
-    const saved = await save({ whatsapp: phone, name: cleanName, storeUrl: url, ...(platform ? { storePlatform: platform } : {}) });
+    // The same id goes to the server, so Meta counts the browser and server events once.
+    const metaEventId = generateMetaEventId();
+    const saved = await save({ whatsapp: phone, name: cleanName, storeUrl: url, ...(platform ? { storePlatform: platform } : {}), ...(leadSent.current ? {} : { metaEventId, ...getMetaBrowserIds() }) });
     setBusy(false);
     if (!saved) { setError('We couldn’t save your details. Please try again, or call +91 97882 74333.'); return; }
+    if (!leadSent.current) { leadSent.current = true; trackEvent('lead_form_submitted', { source, event_id: metaEventId }); }
     go(3);
   };
 
