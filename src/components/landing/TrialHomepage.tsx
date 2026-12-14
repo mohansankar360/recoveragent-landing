@@ -957,7 +957,7 @@ export const COST_FIELDS = [
   { key: 'acquisition', label: 'Ad cost per order' },
 ] as const;
 
-export function LossSection() {
+export function LossSection({ markClass }: { markClass?: string }) {
   const onTrial = useTrial();
   const [cod, setCod] = useState(1500);
   const [rto, setRto] = useState(25);
@@ -1005,7 +1005,7 @@ export function LossSection() {
   return <section className={styles.lossSection} id="calc" aria-labelledby="calc-title">
     <div className={styles.sectionHead}>
       <a href="#calc-sliders" className={styles.challengeBadge}><Calculator size={16} weight="fill" aria-hidden="true" /><span>RTO calculator</span><b>Try it now</b></a>
-      <h2 id="calc-title">Move the sliders. See your RTO bill.</h2>
+      <h2 id="calc-title">Move the sliders. <span className={markClass}>See your RTO</span> bill.</h2>
       <p>No form, no email. Just your numbers.</p>
     </div>
     <div className={`${styles.lossGrid} ${!submissions ? styles.lossGridPending : ''}`} id="calc-sliders">

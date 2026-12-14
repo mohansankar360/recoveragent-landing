@@ -9,6 +9,7 @@ import {
   Copy,
   List,
   Pause,
+  ChatCircleDots,
   PhoneCall,
   Play,
   Plus,
@@ -37,7 +38,6 @@ import {
   type Outcome,
   CompareSection as LiveCompare,
   Onboarding as LiveOnboarding,
-  TrustSection as LiveTrust,
 } from '@/components/home/HomePage';
 import {
   COST_FIELDS,
@@ -254,7 +254,7 @@ function CalmHero() {
         <div className={s.calmCopy}>
           <p className={s.badge}><span />For Indian D2C brands selling on <ShopifyLogo /></p>
           <h1>Increase delivered revenue <em>for your Shopify brand</em></h1>
-          <p className={s.heroLead}>Our AI voice agent confirms COD orders and recovers abandoned checkouts, in 6 languages. Our WhatsApp agent follows up and answers questions, so fewer parcels come back.</p>
+          <p className={s.heroLead}>Our <mark className={s.marker}>AI voice agent</mark> confirms COD orders and recovers abandoned checkouts, in 6 languages. Our <mark className={s.marker}>WhatsApp agent</mark> follows up and answers questions, so fewer parcels come back.</p>
         </div>
         <div className={s.calmForm}>
           <Mascot pose="wave" className={s.formMascot} />
@@ -632,6 +632,39 @@ function Trust() {
   );
 }
 
+// Each line matches what the dashboard and voice agent do today.
+const ANSWERS = [
+  { icon: ShieldCheck, title: 'No clear yes, no Verified tag.', text: 'A hesitant or unclear answer stays unverified for your team to review.' },
+  { icon: ClockCountdown, title: 'No calls in your quiet hours.', text: 'Late orders wait in a queue and are called when your window ends.' },
+  { icon: PhoneCall, title: 'One missed call isn’t the end.', text: 'Unanswered COD orders get up to 3 retries, at the gaps you choose.' },
+  { icon: ChatCircleDots, title: 'It answers back.', text: 'Buyers ask about price, size or stock mid-call and get answers from your Shopify store.' },
+  { icon: UserSwitch, title: 'Your team gets the hard ones.', text: 'Anything the AI shouldn’t handle is escalated with the full context.' },
+  { icon: Play, title: 'Don’t take our word. Listen.', text: 'Calls are recorded, and the outcome is tagged on the order in Shopify.' },
+];
+
+function CalmTrust() {
+  return (
+    <section className={s.section} id="safety">
+      <div className={`${s.wrap} ${s.worries}`}>
+        <Head eyebrow="Safe for your brand" title="Worried about AI calling" mark={<span className={s.marker}>your customers?</span>} />
+        <p className={s.founder}><span aria-hidden />Built by a D2C founder, for D2C brands</p>
+        <ul className={s.answers}>
+          {ANSWERS.map(({ icon: Icon, title, text }) => (
+            <li key={title}>
+              <Icon size={22} weight="bold" aria-hidden />
+              <div><h3>{title}</h3><p>{text}</p></div>
+            </li>
+          ))}
+        </ul>
+        <div className={s.tongues}>
+          <p><strong>Calls in 6 languages</strong>, including mixed Hinglish</p>
+          <ul>{HELLOS.map((hello) => <li key={hello.lang}><strong>{hello.word}</strong><small>{hello.lang}</small></li>)}</ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ───────── Calculator ───────── */
 
 function Slider({ label, value, min, max, step, onChange, format }: { label: string; value: number; min: number; max: number; step: number; onChange: (value: number) => void; format: (value: number) => string }) {
@@ -909,13 +942,17 @@ export function V2Landing({ calm = false }: { calm?: boolean }) {
           {calm ? <LiveStyle onDemo={openDemo}><LiveOnboarding /></LiveStyle> : <Onboarding />}
           <CaseStudy onDemo={openDemo} />
           {calm ? (
-            // These sections are the live home page's own, by request.
+            // Comparison, calculator and pricing are the home page's own sections, by request.
+            <>
             <LiveStyle onDemo={openDemo}>
-              <LiveCompare />
-              <LiveTrust languagesOnly />
-              <LiveCalculator />
+              <LiveCompare markClass={s.marker} />
+            </LiveStyle>
+            <CalmTrust />
+            <LiveStyle onDemo={openDemo}>
+              <LiveCalculator markClass={s.marker} />
               <LivePricing withTrial freeClass={s.marker} />
             </LiveStyle>
+            </>
           ) : (
             <>
               <Compare onDemo={openDemo} />

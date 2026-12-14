@@ -437,13 +437,13 @@ export const COMPARE_ROWS: { label: string; cells: [string, string, string, stri
   { label: 'Proof', cells: ['A score', 'A read receipt', 'A note in a sheet', 'Call recording and a Shopify tag'] },
 ];
 
-export function CompareSection() {
+export function CompareSection({ markClass }: { markClass?: string }) {
   return (
     <section className={s.compare} id="compare" aria-labelledby="compare-title">
       <div className={s.wrap}>
         <Reveal className={s.head}>
           <p className={s.eyebrow}>Why calls</p>
-          <h2 id="compare-title">Why a call, and not another tool?</h2>
+          <h2 id="compare-title"><span className={markClass}>Why a call,</span> and not another tool?</h2>
         </Reveal>
         <Reveal className={s.tableWrap}>
           <table className={s.table}>
