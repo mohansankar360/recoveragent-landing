@@ -993,3 +993,10 @@
   .whatsappIncluded li { flex: none; font-size: 12px; }
   .pricingNote { font-size: 13px; }
 }
+
+/* The plan cards share their rows, so the divider and buttons line up however the text wraps. */
+.pricingCard { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+@media (max-width: 640px) {
+  .pricingGrid { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; grid-template-columns: none; }
+}
+
