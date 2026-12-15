@@ -977,7 +977,8 @@
 /* Pricing on phones: one swipeable row of plans instead of three stacked cards. */
 .pricingSwipe { display: none; }
 @media (max-width: 640px) {
-  .pricingGrid { display: flex; gap: 12px; width: 100%; padding: 6px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  /* Positioned, so the hidden "not included" labels in off-screen cards stay inside the swipe row. */
+  .pricingGrid { position: relative; display: flex; gap: 12px; width: 100%; padding: 6px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .pricingGrid::-webkit-scrollbar { display: none; }
   .pricingCard { flex: 0 0 82%; padding: 20px; scroll-snap-align: start; }
   .pricingCard:hover { transform: none; }

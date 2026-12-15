@@ -150,7 +150,7 @@ function Hero() {
       <div className={s.heroInner}>
         <div className={s.heroCopy}>
           <p className={s.badge}><span />For Indian D2C brands selling on <ShopifyLogo /></p>
-          <h1>Increase delivered revenue <em>for your Shopify brand</em></h1>
+          <h1>Get more orders delivered <em>without increasing your ad spend.</em></h1>
           <p className={s.heroLead}>Our AI voice agent confirms COD orders and recovers abandoned checkouts, in 6 languages. Our WhatsApp agent follows up and answers questions, so fewer parcels come back.</p>
         </div>
         <Mascot pose="hello" className={s.heroMascot} priority />
@@ -253,7 +253,7 @@ function CalmHero() {
       <div className={s.calmHero}>
         <div className={s.calmCopy}>
           <p className={s.badge}><span />For Indian D2C brands selling on <ShopifyLogo /></p>
-          <h1>Increase delivered revenue <em>for your Shopify brand</em></h1>
+          <h1>Get more orders delivered <em>without increasing your ad spend.</em></h1>
           <p className={s.heroLead}>Our <mark className={s.marker}>AI voice agent</mark> confirms COD orders and recovers abandoned checkouts, in 6 languages. Our <mark className={s.marker}>WhatsApp agent</mark> follows up and answers questions, so fewer parcels come back.</p>
         </div>
         <div className={s.calmForm}>

@@ -91,7 +91,7 @@ function HomeHero() {
       <div className={s.heroInner}>
         <div className={s.heroCopy}>
           <p className={s.heroBadge}><span className={s.dot} />For Indian D2C brands selling on COD</p>
-          <h1>Increase delivered revenue <span>for your Shopify brand</span></h1>
+          <h1>Get more orders delivered <span>without increasing your ad spend.</span></h1>
           <p className={s.heroLead}>Our AI voice agent confirms COD orders and recovers abandoned checkouts, in 6 languages. Our WhatsApp agent follows up and answers questions, so fewer parcels come back.</p>
           <p className={s.heroProof}>
             Average RTO <strong>32% → 17%</strong> across 100+ brands

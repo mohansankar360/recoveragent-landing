@@ -584,10 +584,11 @@
 .page.calm .hero h1 { font-size: 48px; line-height: 1.08; }
 .page.calm .hero h1 em { display: block; color: var(--blue); }
 .page.calm .heroLead { margin-top: 16px !important; color: var(--muted); font-size: 17px; }
-.page.calm .checkCard { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.page.calm .checkCard { margin: 0; padding: 20px; border: 1px solid var(--blue); border-radius: 14px; background: var(--soft); box-shadow: 0 14px 34px rgba(34, 80, 232, .18); }
 .page.calm .checkCard h2 { padding: 0; font-size: 22px; }
 .page.calm .checkRow input, .page.calm .form input { border: 1px solid #cfd4dc; border-radius: 10px; background: #fff; }
-.page.calm .stepBar i { height: 4px; }
+.page.calm .stepBar i { height: 6px; background: #cbd7f6; }
+.page.calm .stepBar i[data-on] { background: var(--blue); }
 .page.calm .heroProof { margin-top: 18px; color: var(--muted); font-size: 15px; }
 .page.calm .heroProof strong { color: var(--ink); }
 .page.calm .heroProof a { color: var(--blue); font-weight: 600; }
