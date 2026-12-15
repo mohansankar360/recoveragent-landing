@@ -876,3 +876,6 @@
   .answers li { padding: 16px 0; }
   .tongues li { min-width: 0; flex: 1 1 28%; }
 }
+
+/* Small channel icons inside the hero highlights. */
+.page.calm .marker .inlineIcon { display: inline-block; margin: -2px .3em 0 0; vertical-align: middle; }

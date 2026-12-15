@@ -254,7 +254,7 @@ function CalmHero() {
         <div className={s.calmCopy}>
           <p className={s.badge}><span />For Indian D2C brands selling on <ShopifyLogo /></p>
           <h1>Get more orders delivered <em>without increasing your ad spend.</em></h1>
-          <p className={s.heroLead}>Our <mark className={s.marker}>AI voice agent</mark> confirms COD orders and recovers abandoned checkouts, in 6 languages. Our <mark className={s.marker}>WhatsApp agent</mark> follows up and answers questions, so fewer parcels come back.</p>
+          <p className={s.heroLead}>Our <mark className={s.marker}><PhoneCall size={15} weight="fill" aria-hidden className={s.inlineIcon} />AI voice agent</mark> confirms COD orders and recovers abandoned checkouts, in 6 languages. Our <mark className={s.marker}><WhatsappLogo size={15} weight="fill" aria-hidden className={s.inlineIcon} />WhatsApp agent</mark> follows up and answers questions, so fewer parcels come back.</p>
         </div>
         <div className={s.calmForm}>
           <Mascot pose="wave" className={s.formMascot} />
