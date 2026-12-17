@@ -139,8 +139,8 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
       <div className={s.stepBar} role="img" aria-label={`Step ${step + 1} of 3`}>
         {STEPS.map((item, i) => <i key={item.label} data-on={i <= step || undefined} />)}
       </div>
-      <h2>{step === 0 && compact && !product ? 'See how we’d help your store deliver more orders.' : field.title}</h2>
-      <p>{field.hint}</p>
+      <h2>{step === 0 && product === 'ai-agent' ? 'See how AI can help sell your products' : step === 0 && compact && !product ? 'See how we’d help your store deliver more orders.' : field.title}</h2>
+      <p>{step === 0 && product === 'ai-agent' ? 'Get a free 1:1 demo for your Shopify store.' : field.hint}</p>
       <div className={s.checkRow}>
         {step === 0 && <span className={s.prefix}>+91</span>}
         <label className={s.srOnly} htmlFor="v2-lead">{field.label}</label>
