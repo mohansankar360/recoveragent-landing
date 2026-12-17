@@ -121,7 +121,7 @@ const FAQS = [
   },
   {
     q: 'Which stores is this for?',
-    a: 'Shopify and WooCommerce brands in India. Stores doing 500+ orders a month can book a demo; smaller stores can request an onboarding call.',
+    a: 'Shopify and WooCommerce brands in India. Any store can book a demo.',
   },
   {
     q: 'What if the buyer doesn’t pick up?',

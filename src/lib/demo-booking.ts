@@ -86,7 +86,6 @@ export function qualifiesForDemoCalendar(
 ): boolean {
   return (
     isValidMonthlyOrders(data.monthlyOrders) &&
-    data.monthlyOrders !== "0-500" &&
     (data.storePlatform === "shopify" || data.storePlatform === "woocommerce")
   );
 }
@@ -94,22 +93,7 @@ export function qualifiesForDemoCalendar(
 export function getDisqualificationMessage(
   data: Pick<DemoFormData, "monthlyOrders" | "storePlatform">
 ): string | null {
-  const lowVolume = data.monthlyOrders === "0-500";
-  const unsupportedPlatform = data.storePlatform === "other";
-
-  if (lowVolume && unsupportedPlatform) {
-    return UNSUPPORTED_PLATFORM_MESSAGE;
-  }
-
-  if (lowVolume) {
-    return "Live demos are for stores doing 500+ orders per month. We can still set you up with our WhatsApp API service — our team will call you soon to see how we can help you reduce your RTO.";
-  }
-
-  if (unsupportedPlatform) {
-    return UNSUPPORTED_PLATFORM_MESSAGE;
-  }
-
-  return null;
+  return data.storePlatform === "other" ? UNSUPPORTED_PLATFORM_MESSAGE : null;
 }
 
 export function normalizeWhatsAppNumber(phone: string): string {

@@ -59,7 +59,7 @@ export default function CheckoutLeadsPage() {
         <p className={offer.allowance}>700 workflow cases included · ₹4.50 per additional workflow</p>
         <p className={offer.note}>Includes AI calls for COD confirmation and abandoned checkout recovery. NDR calling is available on Scale.</p>
         <a href="#book" className={offer.cta}>Request a call <ArrowRight size={18} aria-hidden /></a>
-        <small>14-day free trial available for stores with 500+ monthly orders.</small>
+        <small>14-day free trial available.</small>
       </div>
     </div></section>
     <LeadsMobileCTA />

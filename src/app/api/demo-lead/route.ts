@@ -38,10 +38,9 @@ export async function POST(request: Request) {
   }
   const leadReceipt = forwarded.receipt;
 
-  // Only stores that qualify for the calendar count as a Lead, so ads optimised
-  // for Lead don't learn to find stores below 500 orders a month.
+  // Every supported store can book the calendar, so every submission is a Lead.
   await sendMetaServerEvent({
-    eventName: payload.qualifiesForCalendar ? "Lead" : "LowVolumeLead",
+    eventName: "Lead",
     eventId: metaEventId ?? crypto.randomUUID(),
     eventSourceUrl: request.headers.get("referer") ?? undefined,
     clientIpAddress:
