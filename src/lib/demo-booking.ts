@@ -44,6 +44,23 @@ export const MONTHLY_ORDERS_OPTIONS = [
   { value: "10000-plus", label: "10,000 +" },
 ] as const;
 
+/**
+ * INR value sent with the Meta Lead event, so Meta can tell small stores from
+ * the ones we want. Under 500 is the WhatsApp plan; the rest are the voice
+ * plan a store of that size would usually take. Tune these to real close rates.
+ */
+const META_LEAD_VALUE_BY_MONTHLY_ORDERS: Record<string, number> = {
+  "0-500": 999,
+  "500-2000": 2499,
+  "2000-5000": 4999,
+  "5000-10000": 9999,
+  "10000-plus": 9999,
+};
+
+export function metaLeadValue(monthlyOrders: string | undefined): number {
+  return (monthlyOrders && META_LEAD_VALUE_BY_MONTHLY_ORDERS[monthlyOrders]) || 999;
+}
+
 export const STORE_PLATFORM_OPTIONS = [
   { value: "shopify", label: "Shopify" },
   { value: "woocommerce", label: "WooCommerce" },

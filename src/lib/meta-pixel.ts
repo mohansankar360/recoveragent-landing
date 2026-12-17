@@ -1,4 +1,6 @@
 import type { AnalyticsEvent } from "./analytics";
+import { metaLeadValue } from "./demo-booking";
+import { QUALIFIED_LEAD_EVENT_ID_SUFFIX } from "./meta-events";
 
 declare global {
   interface Window {
@@ -34,9 +36,13 @@ type MetaFbq = {
 
 type EventProperties = Record<string, string | number | boolean | undefined>;
 
-type MetaEventMapping =
-  | { kind: "standard"; name: string; params?: Record<string, unknown> }
-  | { kind: "custom"; name: string; params?: Record<string, unknown> };
+type MetaEventMapping = {
+  kind: "standard" | "custom";
+  name: string;
+  params?: Record<string, unknown>;
+  /** Appended to the event id when one browser action sends two events. */
+  eventIdSuffix?: string;
+};
 
 export function getMetaPixelId(): string | undefined {
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
@@ -105,26 +111,39 @@ function getFbq(): MetaFbq | undefined {
   return window.fbq;
 }
 
+/**
+ * Every demo lead is a Lead, valued by store size, so Meta has enough volume
+ * to learn from. 500+ stores also send QualifiedLead, which becomes the
+ * optimisation event once it has enough weekly volume.
+ * Names, params and event ids must match /api/demo-lead so Meta deduplicates.
+ */
+function demoLeadEvents(properties?: EventProperties): MetaEventMapping[] {
+  const monthlyOrders =
+    typeof properties?.monthly_orders === "string" ? properties.monthly_orders : undefined;
+  // The three-step form doesn't ask for order volume, so its Lead has no value,
+  // like the server event from /api/demo-lead/partial.
+  const params = {
+    content_name: "demo_booking",
+    ...(monthlyOrders
+      ? { value: metaLeadValue(monthlyOrders), currency: "INR", monthly_orders: monthlyOrders }
+      : {}),
+  };
+  const events: MetaEventMapping[] = [{ kind: "standard", name: "Lead", params }];
+  if (properties?.qualifies === true) {
+    events.push({
+      kind: "custom",
+      name: "QualifiedLead",
+      params,
+      eventIdSuffix: QUALIFIED_LEAD_EVENT_ID_SUFFIX,
+    });
+  }
+  return events;
+}
+
 function mapAnalyticsEventToMeta(
   event: AnalyticsEvent,
   properties?: EventProperties
-): MetaEventMapping | null {
-  // Must match the server event name in /api/demo-lead so Meta deduplicates.
-  if (
-    (event === "demo_form_submitted" || event === "lead_form_submitted") &&
-    properties?.qualifies === false
-  ) {
-    return {
-      kind: "custom",
-      name: "LowVolumeLead",
-      params: {
-        // Both forms post to /api/demo-lead, which reports content_name "demo_booking".
-        content_name: "demo_booking",
-        ...(properties.monthly_orders ? { monthly_orders: properties.monthly_orders } : {}),
-      },
-    };
-  }
-
+): MetaEventMapping | MetaEventMapping[] | null {
   // Someone heading to sign-up. Buttons that only open the demo popup don't count.
   const toSignUp = properties?.cta === "sign_up" || (properties?.cta === "start_trial" && properties?.product === "ai_agent");
   if ((event === "cta_clicked" || event === "sticky_cta_clicked") && toSignUp) {
@@ -136,16 +155,7 @@ function mapAnalyticsEventToMeta(
     case "lead_form_step1_completed":
       return { kind: "custom", name: "PhoneLead", params: { content_name: "demo_booking" } };
     case "demo_form_submitted":
-      return {
-        kind: "standard",
-        name: "Lead",
-        params: {
-          content_name: "demo_booking",
-          ...(properties?.monthly_orders
-            ? { monthly_orders: properties.monthly_orders }
-            : {}),
-        },
-      };
+      return demoLeadEvents(properties);
     case "demo_scheduled":
       return {
         kind: "standard",
@@ -158,17 +168,20 @@ function mapAnalyticsEventToMeta(
         },
       };
     case "lead_form_submitted":
-      return {
-        kind: "standard",
-        name: "Lead",
-        params: {
-          content_name: properties?.product === "whatsapp" ? "whatsapp_onboarding" : "demo_booking",
-          ...(properties?.product === "whatsapp" ? { value: 999, currency: "INR" } : {}),
-          ...(properties?.monthly_orders
-            ? { monthly_orders: properties.monthly_orders }
-            : {}),
-        },
-      };
+      // WhatsApp and AI agent onboarding post to /api/whatsapp-lead, which sends
+      // the same content_name and value.
+      if (properties?.product === "whatsapp" || properties?.product === "ai_agent") {
+        return {
+          kind: "standard",
+          name: "Lead",
+          params: {
+            content_name: properties.product === "whatsapp" ? "whatsapp_onboarding" : "ai_agent_onboarding",
+            value: 999,
+            currency: "INR",
+          },
+        };
+      }
+      return demoLeadEvents(properties);
     case "lead_form_started":
       return {
         kind: "custom",
@@ -265,20 +278,16 @@ export function trackMetaEvent(
   const fbq = getFbq();
   if (!fbq) return;
 
-  const mapping = mapAnalyticsEventToMeta(event, properties);
-  if (!mapping) return;
+  const mapped = mapAnalyticsEventToMeta(event, properties);
+  if (!mapped) return;
 
-  const options =
-    typeof properties?.event_id === "string"
-      ? { eventID: properties.event_id }
-      : undefined;
+  const eventId = typeof properties?.event_id === "string" ? properties.event_id : undefined;
 
-  if (mapping.kind === "standard") {
-    fbq("track", mapping.name, mapping.params, options);
-    return;
+  for (const mapping of Array.isArray(mapped) ? mapped : [mapped]) {
+    const options = eventId ? { eventID: eventId + (mapping.eventIdSuffix ?? "") } : undefined;
+    if (mapping.kind === "standard") fbq("track", mapping.name, mapping.params, options);
+    else fbq("trackCustom", mapping.name, mapping.params, options);
   }
-
-  fbq("trackCustom", mapping.name, mapping.params, options);
 }
 
 export function trackMetaPageView(path?: string): void {
