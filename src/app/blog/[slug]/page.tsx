@@ -29,7 +29,7 @@ export async function generateMetadata({
   const url = `${siteUrl}/blog/${post.slug}`;
 
   return {
-    title: `${post.title} | ${SITE_NAME} Blog`,
+    title: `${post.seoTitle ?? post.title} | ${SITE_NAME} Blog`,
     description: post.description,
     alternates: { canonical: url },
     openGraph: {
@@ -74,7 +74,7 @@ export default async function BlogPostPage({
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
       <article className={styles.blogArticle}>
         <BlogMarkdown content={post.content} />
