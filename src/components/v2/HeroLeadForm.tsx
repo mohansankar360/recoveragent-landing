@@ -9,6 +9,7 @@ import { saveLeadDetails } from '@/lib/demo-booking-session';
 import { detectStorePlatform } from '@/lib/detect-store-platform';
 import { generateMetaEventId, getMetaBrowserIds } from '@/lib/meta-pixel';
 import { getEngagementSnapshot } from '@/lib/visitor-engagement';
+import { LiveDemoCall } from './LiveDemoCall';
 import s from './V2Landing.module.css';
 
 type Lead = { whatsapp: string; name?: string; storeUrl?: string; storePlatform?: string; product?: 'ai-agent'; metaEventId?: string; fbc?: string; fbp?: string };
@@ -19,7 +20,7 @@ const STEPS = [
   { title: 'Which store is it?', hint: 'Paste your Shopify store address.', label: 'Shopify store URL', placeholder: 'yourstore.com' },
 ];
 
-async function postLead(lead: Lead): Promise<boolean> {
+async function postLead(lead: Lead, onLeadId?: (id: string) => void): Promise<boolean> {
   try {
     const response = await fetch('/api/demo-lead/partial', {
       method: 'POST',
@@ -27,6 +28,10 @@ async function postLead(lead: Lead): Promise<boolean> {
       body: JSON.stringify({ ...lead, engagement: getEngagementSnapshot() }),
       keepalive: true,
     });
+    if (response.ok && onLeadId) {
+      const data = await response.json().catch(() => null);
+      if (typeof data?.leadId === 'string') onLeadId(data.leadId);
+    }
     return response.ok;
   } catch {
     return false;
@@ -59,6 +64,8 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
   const moved = useRef(false);
   // A store we couldn't verify: a second press sends it anyway, so the lead isn't lost.
   const unverified = useRef('');
+  // The CRM's id for this visitor, so the live call can be filed under the same lead.
+  const leadId = useRef<string | undefined>(undefined);
   // Saves run one after another, so the number always reaches the CRM before the name.
   const queue = useRef<Promise<boolean>>(Promise.resolve(true));
 
@@ -66,7 +73,7 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
 
   const [phone, name, storeUrl] = values;
   const save = (lead: Lead) => {
-    queue.current = queue.current.then(() => postLead(product ? { ...lead, product } : lead));
+    queue.current = queue.current.then(() => postLead(product ? { ...lead, product } : lead, (id) => { leadId.current = id; }));
     return queue.current;
   };
   const go = (next: number) => { moved.current = true; setError(''); setStep(next); };
@@ -128,7 +135,8 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
         <span className={s.doneMark}><Check size={24} weight="bold" aria-hidden /></span>
         <h2>Thanks, {name.trim().split(/\s+/)[0]}.</h2>
         <p className={s.doneText}>We’ve got your details and will call you on +91 {phone} about {new URL(normalizeStoreUrl(storeUrl)).hostname}.</p>
-        <a className={`${s.btn} ${s.btnBlue} ${s.btnBlock}`} href={product ? '#channels' : '#calls'}>{product ? 'See the agent in action' : 'Hear a sample call meanwhile'}</a>
+        <LiveDemoCall whatsapp={phone} name={name.trim()} storeUrl={normalizeStoreUrl(storeUrl)} leadId={leadId.current} product={product} source={source} />
+        <a className={s.doneLink} href={product ? '#channels' : '#calls'}>{product ? 'Or see the agent in action' : 'Or hear a sample call'}</a>
       </div>
     );
   }

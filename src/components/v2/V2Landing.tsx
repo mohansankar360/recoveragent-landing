@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import Image from 'next/image';
 import {
   ArrowRight,
+  Microphone,
   CheckCircle,
   ClockCountdown,
   Copy,
@@ -966,9 +967,9 @@ export function V2Landing({ calm = false }: { calm?: boolean }) {
           <Final />
         </main>
         <Footer />
-        <div className={`${s.sticky} ${showSticky ? s.stickyOn : ''}`} inert={showSticky ? undefined : true}>
-          <button type="button" className={`${s.btn} ${s.btnWhite}`} onClick={() => openDemo('sticky')}>{calm ? 'Book a demo' : 'Book a free demo'}</button>
-          <a className={`${s.btn} ${s.btnMarigold}`} href={SIGNUP_URL} onClick={() => trackEvent('sticky_cta_clicked', { cta: 'sign_up' })}>{calm ? 'Start free trial' : 'Try 14-day free trial'}</a>
+        <div className={`${s.sticky} ${showSticky ? s.stickyOn : ''}`} inert={showSticky ? undefined : true} data-voice-bar>
+          {/* On phones the floating voice button steps aside and lives here. The header already has Start free trial. */}
+          <button type="button" className={`${s.btn} ${s.btnMarigold} ${s.btnBlock} ${s.voiceCta}`} onClick={() => { trackEvent('cta_clicked', { location: 'mobile_sticky', cta: 'talk_to_ai' }); window.dispatchEvent(new Event('open-voice-agent')); }}><span className={s.voiceIcon} aria-hidden><Microphone size={18} weight="fill" /></span>Want to know more? Ask our AI</button>
         </div>
       </div>
       <div className={`${trial.page} ${s.skin}`} style={{ display: 'contents' }}>

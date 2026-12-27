@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import { Check, CheckCircle, Headset, List, Plus, ShieldCheck, Sparkle, Tray, UserSwitch, X, Globe, WhatsappLogo } from '@phosphor-icons/react';
+import { Check, CheckCircle, Headset, List, Microphone, Plus, ShieldCheck, Sparkle, Tray, UserSwitch, X, Globe, WhatsappLogo } from '@phosphor-icons/react';
 import {
   GIFT_CHAT,
   ORDER_CHAT,
@@ -16,9 +16,7 @@ import {
   inbox,
   included,
   journey,
-  liveChatLauncher,
   steps,
-  useLiveChat,
 } from '@/components/ai-agent/AiAgentLanding';
 import { ShopifyLogo } from '@/components/ai-agent/ShopifyLogo';
 import { trackEvent } from '@/lib/analytics';
@@ -83,7 +81,6 @@ function Header() {
 }
 
 function Hero() {
-  const liveChat = useLiveChat();
   return (
     <section className={s.hero} id="top">
       <div className={s.agentHero}>
@@ -100,7 +97,7 @@ function Hero() {
             <li><Check size={15} weight="bold" aria-hidden />Free 1:1 setup call</li>
             <li><Check size={15} weight="bold" aria-hidden />Chats in your shopper’s own language</li>
           </ul>
-          {liveChat && <button type="button" className={s.liveLink} onClick={() => { trackEvent('cta_clicked', { location: 'hero', product: 'ai_agent', cta: 'live_chat' }); liveChatLauncher()?.click(); }}>Or chat with our AI agent now</button>}
+          <button type="button" className={s.liveLink} onClick={() => { trackEvent('cta_clicked', { location: 'hero', product: 'ai_agent', cta: 'talk_to_ai' }); window.dispatchEvent(new Event('open-voice-agent')); }}>Want to know more? Ask our AI</button>
         </div>
         <div className={s.agentPhone}>
           <Mascot pose="wave" className={s.agentMascot} priority />
@@ -124,6 +121,7 @@ function CalmHero() {
           <Mascot pose="wave" className={s.formMascot} />
           <HeroLeadForm product="ai-agent" compact />
           <p className={s.heroProof}>Built for Shopify · Replies in your shopper’s own language</p>
+          <button type="button" className={s.liveLink} onClick={() => { trackEvent('cta_clicked', { location: 'hero', product: 'ai_agent', cta: 'talk_to_ai' }); window.dispatchEvent(new Event('open-voice-agent')); }}>Want to know more? Ask our AI</button>
         </div>
         <div className={s.product}>
           <WhatsAppPhone lines={toPhone(GIFT_CHAT)} name={STORE} live />
@@ -435,10 +433,9 @@ export function V2AgentLanding({ calm = false }: { calm?: boolean }) {
         <Final />
       </main>
       <Footer />
-      <div className={`${s.sticky} ${showSticky ? s.stickyOn : ''}`} inert={showSticky ? undefined : true}>
-        <DemoLink location="mobile_sticky" className={`${s.btn} ${s.btnWhite}`} />
-        <TrialLink location="mobile_sticky" className={`${s.btn} ${s.btnMarigold}`} />
-        {calm && <p className={s.stickyNote}>14 days free, then 50% off · Free 1:1 setup call</p>}
+      <div className={`${s.sticky} ${showSticky ? s.stickyOn : ''}`} inert={showSticky ? undefined : true} data-voice-bar>
+        {/* Same single button as the home page. The header already has Start free trial. */}
+        <button type="button" className={`${s.btn} ${s.btnMarigold} ${s.btnBlock} ${s.voiceCta}`} onClick={() => { trackEvent('cta_clicked', { location: 'mobile_sticky', product: 'ai_agent', cta: 'talk_to_ai' }); window.dispatchEvent(new Event('open-voice-agent')); }}><span className={s.voiceIcon} aria-hidden><Microphone size={18} weight="fill" /></span>Want to know more? Ask our AI</button>
       </div>
     </div>
     </Calm.Provider>
