@@ -17,7 +17,9 @@
 .error { margin: 8px 0 0; color: #b42318; font-size: 13px; font-weight: 600; }
 .fine { margin: 10px 0 0; color: #667085; font-size: 12px; line-height: 1.45; }
 .fine a { color: #1f4fd8; }
-.call { margin-top: 14px; background: transparent !important; }
+.done { display: grid; justify-items: start; gap: 6px; margin-top: 12px; }
+.done p { margin: 0; font-size: 14px; line-height: 1.45; color: inherit; opacity: .85; }
+.doneMark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #16a34a; color: #fff; }
 @media (prefers-reduced-motion: reduce) { .fab::before { animation: none; } }
 .stack { display: block; width: 100%; margin-top: 14px; }
 .goBlock { width: 100%; margin-top: 10px; }

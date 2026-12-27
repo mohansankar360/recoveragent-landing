@@ -26,11 +26,7 @@ export type AnalyticsEvent =
   | "demo_time_requested"
   | "sticky_cta_clicked"
   | "exit_intent_shown"
-  | "exit_intent_cta_clicked"
-  | "live_demo_started"
-  | "live_demo_connected"
-  | "live_demo_ended"
-  | "live_demo_failed";
+  | "exit_intent_cta_clicked";
 
 type EventProperties = Record<string, string | number | boolean | undefined>;
 

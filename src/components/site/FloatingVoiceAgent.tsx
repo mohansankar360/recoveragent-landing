@@ -2,11 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Microphone, X } from '@phosphor-icons/react';
+import { Check, Microphone, X } from '@phosphor-icons/react';
 import { trackEvent } from '@/lib/analytics';
 import { getEngagementSnapshot } from '@/lib/visitor-engagement';
-import { LiveDemoCall } from '@/components/v2/LiveDemoCall';
-import page from '@/components/v2/V2Landing.module.css';
 import s from './FloatingVoiceAgent.module.css';
 
 const SOURCE = 'floating_agent';
@@ -19,7 +17,7 @@ function useLift() {
     const measure = () => {
       const bar = document.querySelector<HTMLElement>('[class*="sticky"][class*="stickyOn"]');
       setLift(bar && window.innerWidth <= 980 ? bar.offsetHeight + 16 : 0);
-      // Pages with a "Talk to our AI" bottom bar use that on phones instead of this pill.
+      // Pages with a call-from-our-AI bottom bar use that on phones instead of this pill.
       setHidden(window.innerWidth <= 980 && Boolean(document.querySelector('[data-voice-bar]')));
     };
     measure();
@@ -31,8 +29,8 @@ function useLift() {
 }
 
 /**
- * Floating "Talk to our AI" button for every page. One question first, the WhatsApp number, which is
- * saved as a lead straight away; the agent then asks for the name and store during the call.
+ * Floating "Want to know more? Ask our AI" button for every page. Name, mobile number and a Shopify check;
+ * the number is saved as a lead straight away and the AI calls it.
  */
 export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -42,7 +40,6 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
   const [shopify, setShopify] = useState<'' | 'yes' | 'no'>('');
   const [saved, setSaved] = useState('');
   const numberSaved = useRef('');
-  const [leadId, setLeadId] = useState<string>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -97,8 +94,6 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
       keepalive: true,
     });
     if (!response.ok) throw new Error('save failed');
-    const data = await response.json().catch(() => null);
-    if (typeof data?.leadId === 'string') setLeadId(data.leadId);
   };
 
   // The number is saved once it is complete and the store is on Shopify, so a lead exists even if they never type a name.
@@ -149,11 +144,11 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
       </div>
       {!saved ? (
         <form onSubmit={submit} noValidate>
-          <p className={s.lede}>Talk with our voice AI about your store. It’s free, with no sign-up. Just your name and WhatsApp number.</p>
+          <p className={s.lede}>Our voice AI will call you and show how it can help your store. It’s free, with no sign-up. Just your name and mobile number.</p>
           <input ref={input} className={`${s.input} ${s.stack}`} type="text" autoComplete="name" placeholder="Your name" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} />
           <div className={s.phoneField}>
             <span className={s.prefix}>+91</span>
-            <input className={`${s.input} ${s.phoneInput}`} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" aria-label="WhatsApp number" value={phone} onChange={(e) => changePhone(e.target.value)} />
+            <input className={`${s.input} ${s.phoneInput}`} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" aria-label="Mobile number" value={phone} onChange={(e) => changePhone(e.target.value)} />
           </div>
           <div className={s.check} role="group" aria-label="Is your store on Shopify?">
             <span>Is your store on Shopify?</span>
@@ -163,11 +158,13 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
           {shopify === 'no' && <p className={s.sorry} role="status">Thanks for being upfront. Our AI is built for Shopify stores today, so a call wouldn’t be useful for you yet. We’ll be glad to talk once we support your platform.</p>}
           {shopify === 'yes' && <button className={`${s.go} ${s.goBlock}`} type="submit" disabled={busy}>{busy ? 'Saving…' : 'Continue'}</button>}
           {error && <p className={s.error} role="alert">{error}</p>}
-          <p className={s.fine}>By continuing, you agree to a call or WhatsApp from us. <Link href="/policies/privacy-and-policy">Privacy</Link></p>
+          <p className={s.fine}>By continuing, you agree to a call from our AI or WhatsApp from us. <Link href="/policies/privacy-and-policy">Privacy</Link></p>
         </form>
       ) : (
-        <div className={`${page.page} ${s.call}`}>
-          <LiveDemoCall whatsapp={saved} name={name.trim()} storeUrl="" leadId={leadId} source={SOURCE} />
+        <div className={s.done} role="status">
+          <span className={s.doneMark}><Check size={22} weight="bold" aria-hidden /></span>
+          <strong>Thanks, {name.trim().split(/\s+/)[0]}.</strong>
+          <p>Our AI will call you on +91 {saved} shortly. Please keep your phone nearby.</p>
         </div>
       )}
     </div>
