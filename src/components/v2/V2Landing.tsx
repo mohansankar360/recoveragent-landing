@@ -920,15 +920,20 @@ export function V2Landing({ calm = false }: { calm?: boolean }) {
   useChatAboveBar(showSticky);
 
   useEffect(() => {
-    // Hide the bottom bar while the hero or the final form is on screen.
-    const watched = ['top', 'start'].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
-    const visible = new Map<Element, boolean>();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => visible.set(entry.target, entry.isIntersecting));
-      setShowSticky(!watched.some((el) => visible.get(el)));
-    }, { threshold: 0 });
-    watched.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    // Show the bottom bar once the hero form card has scrolled up under the header, and hide it
+    // again while the final form is on screen. The card is looked up each time because it is
+    // replaced after the last step.
+    const update = () => {
+      const card = document.querySelector('[data-hero-form]');
+      const header = document.querySelector('header')?.offsetHeight ?? 0;
+      const final = document.getElementById('start')?.getBoundingClientRect();
+      const atEnd = Boolean(final && final.top < window.innerHeight && final.bottom > 0);
+      setShowSticky(Boolean(card && card.getBoundingClientRect().bottom <= header) && !atEnd);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
   }, []);
 
   return (

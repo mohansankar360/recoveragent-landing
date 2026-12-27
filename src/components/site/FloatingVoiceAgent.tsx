@@ -56,7 +56,8 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
 
   useEffect(() => {
     if (!open) return;
-    input.current?.focus({ preventScroll: true });
+    // Not on touch screens: the keyboard would open at once and cover the bottom sheet.
+    if (window.matchMedia('(pointer: fine)').matches) input.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

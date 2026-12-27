@@ -131,7 +131,7 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
 
   if (step === 3) {
     return (
-      <div className={s.checkCard} role="status">
+      <div className={s.checkCard} role="status" data-hero-form>
         <span className={s.doneMark}><Check size={24} weight="bold" aria-hidden /></span>
         <h2>Thanks, {name.trim().split(/\s+/)[0]}.</h2>
         <p className={s.doneText}>We’ve got your details and will call you on +91 {phone} about {new URL(normalizeStoreUrl(storeUrl)).hostname}.</p>
@@ -143,7 +143,7 @@ export function HeroLeadForm({ product, compact }: { product?: 'ai-agent'; compa
 
   const field = STEPS[step];
   return (
-    <form className={s.checkCard} onSubmit={submit} noValidate>
+    <form className={s.checkCard} onSubmit={submit} noValidate data-hero-form>
       <div className={s.stepBar} role="img" aria-label={`Step ${step + 1} of 3`}>
         {STEPS.map((item, i) => <i key={item.label} data-on={i <= step || undefined} />)}
       </div>
