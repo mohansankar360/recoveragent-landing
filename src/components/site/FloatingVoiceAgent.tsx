@@ -46,6 +46,7 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const { lift, hidden } = useLift();
 
   useEffect(() => {
@@ -61,6 +62,31 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  // Phone keyboards cover the bottom of the page without making it shorter, which would hide the
+  // lower half of the sheet. Keep the sheet inside the part of the screen that is still visible.
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!open || !view) return;
+    const fit = () => {
+      const box = panel.current;
+      if (!box) return;
+      const covered = window.innerHeight - view.height - view.offsetTop;
+      // Small differences are the browser's own toolbars, and a zoomed page is not a keyboard.
+      const keyboard = window.innerWidth <= 980 && view.scale < 1.05 && covered > 80;
+      box.style.bottom = keyboard ? `${covered}px` : '';
+      box.style.maxHeight = keyboard ? `${view.height - 8}px` : '';
+    };
+    const resized = () => {
+      fit();
+      const field = document.activeElement;
+      if (field instanceof HTMLInputElement && panel.current?.contains(field)) field.scrollIntoView({ block: 'nearest' });
+    };
+    fit();
+    view.addEventListener('resize', resized);
+    view.addEventListener('scroll', fit);
+    return () => { view.removeEventListener('resize', resized); view.removeEventListener('scroll', fit); };
   }, [open]);
 
   const save = async (lead: { whatsapp: string; name?: string }) => {
@@ -116,7 +142,7 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
   }
 
   return (
-    <div className={s.panel} style={{ '--lift': `${lift}px` } as React.CSSProperties} role="dialog" aria-label="Talk to our AI agent">
+    <div ref={panel} className={s.panel} style={{ '--lift': `${lift}px` } as React.CSSProperties} role="dialog" aria-label="Talk to our AI agent">
       <div className={s.head}>
         <strong>Want to know more? Ask our AI</strong>
         <button type="button" className={s.close} onClick={() => setOpen(false)} aria-label="Close"><X size={18} /></button>
