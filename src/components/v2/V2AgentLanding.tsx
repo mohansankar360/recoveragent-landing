@@ -45,7 +45,7 @@ const toPhone = (lines: typeof GIFT_CHAT): ChatLine[] => lines.map((line) => ({ 
 
 function TrialLink({ location, className }: { location: string; className: string }) {
   const calm = useContext(Calm);
-  return <a className={className} href={SIGNUP_URL} onClick={() => trackEvent('cta_clicked', { location, product: 'ai_agent', price: 999, cta: 'start_trial' })}>{calm ? 'Start free trial' : <><span className={s.long}>Try 14-day free trial</span><span className={s.short}>Free trial</span></>}</a>;
+  return <a className={className} href={SIGNUP_URL} onClick={() => trackEvent('cta_clicked', { location, product: 'ai_agent', price: 999, cta: 'start_trial' })}>{calm ? 'Start 14-day free trial' : <><span className={s.long}>Try 14-day free trial</span><span className={s.short}>Free trial</span></>}</a>;
 }
 
 function DemoLink({ location, className }: { location: string; className: string }) {

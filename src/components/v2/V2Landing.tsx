@@ -129,7 +129,7 @@ function Header({ onDemo }: { onDemo: OpenDemo }) {
         {NAV.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
       </nav>
       <button type="button" className={s.headerCta} onClick={() => onDemo('header')}>{calm ? 'Book a demo' : 'Book a free demo'}</button>
-      <a className={`${s.headerCta} ${s.headerTrial}`} href={SIGNUP_URL} onClick={() => trackEvent('cta_clicked', { cta: 'sign_up', source: 'v2_header' })}>{calm ? 'Start free trial' : <><span className={s.long}>Try 14-day free trial</span><span className={s.short}>Free trial</span></>}</a>
+      <a className={`${s.headerCta} ${s.headerTrial}`} href={SIGNUP_URL} onClick={() => trackEvent('cta_clicked', { cta: 'sign_up', source: 'v2_header' })}>{calm ? 'Start 14-day free trial' : <><span className={s.long}>Try 14-day free trial</span><span className={s.short}>Free trial</span></>}</a>
       <button type="button" className={s.menuButton} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <X size={22} weight="bold" /> : <List size={22} weight="bold" />}
       </button>
