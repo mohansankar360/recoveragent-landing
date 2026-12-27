@@ -47,3 +47,4 @@
 }
 @keyframes rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
+.change { padding: 0; border: 0; background: none; color: #2f4fd8; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }

@@ -165,6 +165,7 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
           <span className={s.doneMark}><Check size={22} weight="bold" aria-hidden /></span>
           <strong>Thanks, {name.trim().split(/\s+/)[0]}.</strong>
           <p>Our AI will call you on +91 {saved} shortly. Please keep your phone nearby.</p>
+          <button type="button" className={s.change} onClick={() => { setSaved(''); setError(''); }}>Wrong number? Change it</button>
         </div>
       )}
     </div>
