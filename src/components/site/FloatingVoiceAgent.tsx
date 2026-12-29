@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Microphone, X } from '@phosphor-icons/react';
 import { trackEvent } from '@/lib/analytics';
+import { generateMetaEventId, getMetaBrowserIds } from '@/lib/meta-pixel';
 import { getEngagementSnapshot } from '@/lib/visitor-engagement';
 import s from './FloatingVoiceAgent.module.css';
 
@@ -40,6 +41,7 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
   const [shopify, setShopify] = useState<'' | 'yes' | 'no'>('');
   const [saved, setSaved] = useState('');
   const numberSaved = useRef('');
+  const leadSent = useRef(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -86,7 +88,7 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
     return () => { view.removeEventListener('resize', resized); view.removeEventListener('scroll', fit); };
   }, [open]);
 
-  const save = async (lead: { whatsapp: string; name?: string }) => {
+  const save = async (lead: { whatsapp: string; name?: string; metaEventId?: string; fbc?: string; fbp?: string }) => {
     const response = await fetch('/api/demo-lead/partial', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -119,7 +121,10 @@ export function FloatingVoiceAgent({ pill = true }: { pill?: boolean }) {
     if (!/^[6-9]\d{9}$/.test(phone)) { setError('Enter a valid 10-digit mobile number.'); return; }
     setError(''); setBusy(true);
     try {
-      await save({ whatsapp: phone, name: cleanName });
+      // One id for the browser and server events, so Meta counts this lead once.
+      const metaEventId = generateMetaEventId();
+      await save({ whatsapp: phone, name: cleanName, metaEventId, ...getMetaBrowserIds() });
+      if (!leadSent.current) { leadSent.current = true; trackEvent('lead_form_submitted', { source: SOURCE, event_id: metaEventId }); }
       setSaved(phone);
     } catch {
       setError('We couldn’t save your number. Please try again, or call +91 97882 74333.');

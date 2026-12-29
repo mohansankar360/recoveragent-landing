@@ -35,8 +35,10 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: forwarded.error }, { status: forwarded.status });
   }
 
-  const { metaEventId } = body as { metaEventId?: unknown };
-  if (typeof metaEventId === "string" && metaEventId.trim() && payload.storeUrl && payload.name !== UNNAMED_LEAD) {
+  const { metaEventId, storePlatform } = body as { metaEventId?: unknown; storePlatform?: unknown };
+  // The hero form finishes with a store URL; the voice-AI panel finishes with a name and a Shopify "Yes".
+  const finished = Boolean(payload.storeUrl) || storePlatform === "shopify";
+  if (typeof metaEventId === "string" && metaEventId.trim() && finished && payload.name !== UNNAMED_LEAD) {
     await sendMetaServerEvent({
       eventName: "Lead",
       eventId: metaEventId.trim().slice(0, 100),
