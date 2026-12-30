@@ -141,8 +141,8 @@ export function DemoBooking({ compact = false, sectionId = "demo-booking", onEli
   const [hasPrefill, setHasPrefill] = useState(false);
 
   useEffect(() => {
-    onEligibilityChange?.(form.monthlyOrders === "0-500" || form.storePlatform === "other");
-  }, [form.monthlyOrders, form.storePlatform, onEligibilityChange]);
+    onEligibilityChange?.(form.storePlatform === "other");
+  }, [form.storePlatform, onEligibilityChange]);
 
   useEffect(() => {
     const prefill = readLeadPrefill();
@@ -408,7 +408,7 @@ export function DemoBooking({ compact = false, sectionId = "demo-booking", onEli
                     className="btn btn-green demo-submit"
                     disabled={Boolean(submitOutcome) || isSubmitting || form.storePlatform === 'other'}
                   >
-                    {isSubmitting ? "Saving your details…" : form.monthlyOrders === '0-500' ? "Request an onboarding call" : "Continue to choose a time"}
+                    {isSubmitting ? "Saving your details…" : "Continue to choose a time"}
                   </button>
                 </motion.form>
               )}

@@ -6,6 +6,7 @@ import {
   isValidStoreUrl,
   monthlyOrdersLabel,
   normalizeWhatsAppNumber,
+  qualifiesForDemoCalendar,
   storePlatformLabel,
   type DemoFormData,
   demoGoalLabel,
@@ -51,9 +52,7 @@ export function buildDemoLeadPayload(
     monthlyOrdersValue: data.monthlyOrders,
     preferredLanguage: demoLanguageLabel(data.preferredLanguage),
     preferredLanguageValue: data.preferredLanguage,
-    qualifiesForCalendar:
-      data.monthlyOrders !== "0-500" &&
-      (data.storePlatform === "shopify" || data.storePlatform === "woocommerce"),
+    qualifiesForCalendar: qualifiesForDemoCalendar(data),
     calBookingUrl: buildDemoBookingUrl(data),
     submittedAt: new Date().toISOString(),
     ...(engagement ? { engagement } : {}),
